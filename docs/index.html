@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LombardTTS · 噪声条件化语音合成 Demo</title>
+<style>
+:root{
+  --bg:#0b0e14; --panel:#12161f; --panel2:#181d29; --line:#232a3a;
+  --tx:#e8ecf4; --tx2:#9aa4b8; --tx3:#5f6a80;
+  --acc:#e8b34b; --acc2:#f0c976;
+  --db40:#4fd1a1; --db60:#e8b34b; --db80:#ef7d6a; --base:#7d8db3;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;background:
+  radial-gradient(60rem 30rem at 80% -10%,rgba(232,179,75,.07),transparent 60%),
+  radial-gradient(50rem 30rem at -10% 110%,rgba(79,209,161,.05),transparent 60%);pointer-events:none}
+.wrap{max-width:1020px;margin:0 auto;padding:0 24px;position:relative}
+/* hero */
+header{padding:88px 0 56px;border-bottom:1px solid var(--line)}
+.kicker{font-size:13px;letter-spacing:.35em;color:var(--acc);text-transform:uppercase;margin-bottom:18px}
+h1{font-size:44px;font-weight:700;letter-spacing:.01em;line-height:1.25}
+h1 em{font-style:normal;color:var(--acc)}
+.sub{margin-top:16px;font-size:16.5px;color:var(--tx2);max-width:46em}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.badge{font-size:12.5px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:var(--tx2);background:var(--panel)}
+.badge b{color:var(--tx);font-weight:600}
+/* sections */
+section{padding:64px 0;border-bottom:1px solid var(--line)}
+.sec-no{font-size:12px;letter-spacing:.3em;color:var(--tx3);margin-bottom:10px}
+h2{font-size:26px;font-weight:700;margin-bottom:10px}
+.desc{color:var(--tx2);max-width:52em;margin-bottom:8px}
+.listen{display:inline-block;margin:14px 0 26px;padding:10px 16px;border-left:3px solid var(--acc);background:var(--panel);border-radius:0 10px 10px 0;color:var(--tx2);font-size:14px}
+.listen b{color:var(--acc2)}
+/* text chip */
+.textline{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 18px}
+.textline .lab{font-size:12px;color:var(--tx3);letter-spacing:.15em;white-space:nowrap}
+.textline .txt{font-size:17px;color:var(--tx);font-weight:600}
+/* tabs */
+.tabs{display:flex;gap:8px;margin:4px 0 20px;flex-wrap:wrap}
+.tab{font-size:13.5px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--tx2);cursor:pointer;transition:.18s}
+.tab:hover{border-color:var(--acc);color:var(--tx)}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#171204;font-weight:600}
+/* grid table */
+.gridwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:14px 16px;text-align:center;border-top:1px solid var(--line)}
+thead th{border-top:none;font-size:13px;color:var(--tx2);font-weight:600;letter-spacing:.05em;background:var(--panel2)}
+tbody th{text-align:left;font-weight:600;font-size:14.5px;white-space:nowrap}
+tbody th small{display:block;color:var(--tx3);font-weight:400;font-size:12px}
+th.c40{color:var(--db40)} th.c60{color:var(--db60)} th.c80{color:var(--db80)} th.cb{color:var(--base)}
+/* play button */
+.pb{--p:0;--c:var(--acc);position:relative;width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;background:
+  conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.09) 0);display:inline-grid;place-items:center;transition:transform .15s}
+.pb:hover{transform:scale(1.08)}
+.pb::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--panel2)}
+.pb svg{position:relative;width:17px;height:17px;fill:var(--tx);transition:fill .15s}
+.pb.playing svg{fill:var(--c)}
+.pb.c40{--c:var(--db40)} .pb.c60{--c:var(--db60)} .pb.c80{--c:var(--db80)} .pb.cb{--c:var(--base)}
+/* cards (ablation & npb) */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 16px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s}
+.card:hover{border-color:#33405c}
+.card .name{font-weight:700;font-size:15px}
+.card .meta{font-size:12.5px;color:var(--acc2)}
+.card .note{font-size:13px;color:var(--tx2);flex:1}
+.card.win{border-color:rgba(232,179,75,.45);background:linear-gradient(180deg,rgba(232,179,75,.06),var(--panel))}
+.card .row{display:flex;align-items:center;gap:10px;margin-top:2px}
+.card .dur{font-size:12px;color:var(--tx3)}
+/* slider */
+.slidebox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 26px;display:flex;flex-direction:column;gap:20px}
+.slidetop{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.bigdb{font-size:42px;font-weight:700;font-variant-numeric:tabular-nums;min-width:150px}
+.bigdb small{font-size:15px;color:var(--tx2);font-weight:400;margin-left:6px}
+input[type=range]{-webkit-appearance:none;flex:1;min-width:220px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--db40),var(--db60),var(--db80));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--bg);box-shadow:0 0 0 2px var(--acc);cursor:pointer}
+.ticks{display:flex;justify-content:space-between;font-size:11.5px;color:var(--tx3);padding:0 2px}
+.ticks span.tr{color:var(--acc2);font-weight:700}
+/* npb pairs */
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.pair{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.pair h4{font-size:14.5px;margin-bottom:4px}
+.pair .env{font-size:12.5px;color:var(--tx3);margin-bottom:14px}
+.vs{display:flex;flex-direction:column;gap:12px}
+.vs .row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:var(--panel2)}
+.vs .who{font-size:13.5px;font-weight:600;min-width:9.5em}
+.vs .who small{display:block;font-weight:400;color:var(--tx3);font-size:11.5px}
+.vs .cer{margin-left:auto;font-size:12px;color:var(--tx2);text-align:right}
+.vs .cer b{color:var(--acc2);font-size:14px}
+footer{padding:54px 0 80px;color:var(--tx3);font-size:13.5px}
+footer a{color:var(--acc2);text-decoration:none}
+footer a:hover{text-decoration:underline}
+.small-note{font-size:12.5px;color:var(--tx3);margin-top:16px}
+@media(max-width:640px){h1{font-size:32px}header{padding:56px 0 40px}section{padding:44px 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Lombard TTS · Audio Demo</div>
+  <h1>让 TTS 学会<em>在噪声里说话</em></h1>
+  <p class="sub">给全部冻结的 CosyVoice3 外挂一个冻结 BEATs 噪声编码器，仅训练 <b>2.45M</b> 参数的轻量 adapter，即可按「噪声类型 × 声级」条件化地生成 Lombard 风格语音——环境越吵，说得越响、越亮、越用力。输出始终是干净语音，噪声只作为条件。</p>
+  <div class="badges">
+    <span class="badge">可训练参数 <b>2.45M</b> / 基座全冻结</span>
+    <span class="badge">条件 <b>5 种噪声 × 3 档声级</b></span>
+    <span class="badge">噪声环境可懂度 CER <b>0.18 → 0.10</b></span>
+    <span class="badge"><b>GitHub</b> Brian4Sang/LombardTTS</span>
+  </div>
+</header>
+
+<!-- ============ 1. condition grid ============ -->
+<section id="grid">
+  <div class="sec-no">01 · 条件控制</div>
+  <h2>同一句话 × 不同环境</h2>
+  <p class="desc">最终模型（LM 侧 K=4 前缀 + Flow 侧双通路条件化）在同一文本、同一音色下，仅改变输入的噪声条件。「基线」列为不加条件的原版 CosyVoice3 合成。</p>
+  <div class="listen">👂 听点：随声级 40→80 dB，<b>响度上升、音高抬高、频谱变亮</b>（高频能量↑）、吐字更用力——这正是真人在噪声中说话的 Lombard 反射。</div>
+  <div class="tabs" id="txtTabs">
+    <button class="tab on" data-t="B1610">朗读文本</button>
+    <button class="tab" data-t="A1866">指令文本</button>
+  </div>
+  <div class="textline"><span class="lab">合成文本</span><span class="txt" id="gridText">“通过门缝往里看，只能看到漆黑一片”</span></div>
+  <div class="gridwrap">
+  <table>
+    <thead><tr><th style="text-align:left">噪声条件</th><th class="cb">基线（无条件）</th><th class="c40">40 dB · 安静</th><th class="c60">60 dB · 中等</th><th class="c80">80 dB · 嘈杂</th></tr></thead>
+    <tbody id="gridBody"></tbody>
+  </table>
+  </div>
+  <p class="small-note">音色为 CosyVoice3 预训练说话人；babble = 多人交谈声，white = 白噪声，factory1 = 工厂机器声（NOISEX-92）。「基线」在三行中是同一条音频。</p>
+</section>
+
+<!-- ============ 2. ablation ============ -->
+<section id="abl">
+  <div class="sec-no">02 · 结构消融</div>
+  <h2>条件加在哪里最有效？</h2>
+  <p class="desc">固定同一句话、同一条件（<b>白噪声 · 80 dB</b>），对比把噪声条件注入不同位置的四种方案。交叉替换实验表明：LM 决定「Lombard 说话计划」（语速/音高/亮度），Flow 补足能量并放大音高——两侧结合才完整。</p>
+  <div class="listen">👂 听点：从左到右，Lombard 特征逐渐完整——K=1 只有轻微变化，K=4 已有明显的抬高音调，<b>LM+Flow 额外获得响度增强</b>，听感最接近真人在 80 dB 噪声下的发声。</div>
+  <div class="textline"><span class="lab">合成文本</span><span class="txt">“通过门缝往里看，只能看到漆黑一片” · 条件：white 80 dB</span></div>
+  <div class="cards" id="ablCards"></div>
+</section>
+
+<!-- ============ 3. continuous ============ -->
+<section id="cont">
+  <div class="sec-no">03 · 连续泛化</div>
+  <h2>只训过 3 档，却能滑出 9 档</h2>
+  <p class="desc">训练时只见过 40 / 60 / 80 dB 三个离散档位。推理时以 5 dB 步长扫过 40–80 dB：模型在<b>从未训练过的中间档位</b>上给出平滑的插值响应（群体均值上响度/亮度单调爬升）。</p>
+  <div class="listen">👂 听点：拖动滑块连续试听，注意 45、55、65、75 这些<b>未训练档位</b>上的过渡是否自然。</div>
+  <div class="slidebox">
+    <div class="slidetop">
+      <div class="bigdb"><span id="contVal">60</span> dB<small id="contTag">（训练档位）</small></div>
+      <input type="range" id="contSlider" min="40" max="80" step="5" value="60">
+      <button class="pb c60" id="contPlay" style="width:56px;height:56px"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+    </div>
+    <div class="ticks"><span class="tr">40</span><span>45</span><span>50</span><span>55</span><span class="tr">60</span><span>65</span><span>70</span><span>75</span><span class="tr">80</span></div>
+    <div class="textline" style="margin:0"><span class="lab">合成文本</span><span class="txt" style="font-size:15px">“通过门缝往里看，只能看到漆黑一片” · 条件：white × 连续声级</span></div>
+  </div>
+  <p class="small-note">金色刻度 = 训练档位；其余为零样本插值档位。</p>
+</section>
+
+<!-- ============ 4. in-noise playback ============ -->
+<section id="npb">
+  <div class="sec-no">04 · 闭环可懂度</div>
+  <h2>放回噪声里，谁还听得清？</h2>
+  <p class="desc">模拟真实使用场景：把合成语音放回它所条件的噪声环境中播放。为排除「单纯更响」的因素，两版语音已<b>归一到相同响度</b>再混入同一段噪声——剩下的可懂度差异全部来自 Lombard 的频谱与时长特征。大规模实验（whisper large-v3 转写）显示归一化后优势依然成立：SNR 0 dB 时 CER <b>0.18 → 0.10</b>，−5 dB 时 <b>0.47 → 0.30</b>。</p>
+  <div class="listen">👂 听点：同样音量下，Lombard 版的<b>辅音与高频细节更能穿透噪声</b>，基线版则容易被“糊”进背景里。建议戴耳机、从 SNR 0 dB 听起。</div>
+  <div class="textline"><span class="lab">合成文本</span><span class="txt">“通过门缝往里看，只能看到漆黑一片”</span></div>
+  <div class="pairs" id="npbPairs"></div>
+  <p class="small-note">CER 为全量实验（8400 条）中对应 SNR 档的平均值，非本条样本单独测得；本页样本与实验同协议生成。</p>
+</section>
+
+<footer>
+  <p><b style="color:var(--tx2)">方法一句话</b>：噪声波形按 SPL 缩放后过冻结 BEATs → LM 侧 MLP adapter 生成 K=4 前缀 token（2.23M），Flow 侧零初始化 MLP 加在全局向量上（0.22M）；CosyVoice3 基座（Qwen2-0.5B LLM + Flow + HiFT）与 BEATs 全程冻结。</p>
+  <p style="margin-top:10px">代码 · 实验记录 · 评测报告 · adapter 权重：<a href="https://github.com/Brian4Sang/LombardTTS">github.com/Brian4Sang/LombardTTS</a></p>
+</footer>
+
+</div>
+
+<script>
+const A = new Audio();
+let cur = null, raf = 0;
+function bindAll(){
+  document.querySelectorAll('.pb[data-src]').forEach(b=>{
+    b.onclick = ()=>toggle(b);
+  });
+}
+function toggle(b){
+  if(cur===b && !A.paused){ A.pause(); return; }
+  if(cur){ cur.classList.remove('playing'); cur.style.setProperty('--p',0); setIcon(cur,false); }
+  cur=b; A.src=b.dataset.src; A.play();
+  b.classList.add('playing'); setIcon(b,true);
+  cancelAnimationFrame(raf); tick();
+}
+function setIcon(b,playing){
+  b.querySelector('svg').innerHTML = playing
+    ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>'
+    : '<path d="M8 5v14l11-7z"/>';
+}
+function tick(){
+  if(cur && A.duration){ cur.style.setProperty('--p',(A.currentTime/A.duration*100)); }
+  raf=requestAnimationFrame(tick);
+}
+A.onpause = A.onended = ()=>{ if(cur){ cur.classList.remove('playing'); setIcon(cur,false); if(A.ended)cur.style.setProperty('--p',0);} cancelAnimationFrame(raf); };
+
+/* ---- section 1: grid ---- */
+const TYPES=[["babble","babble","多人交谈"],["white","white","白噪声"],["factory1","factory1","工厂机器声"]];
+const TEXTS={B1610:"“通过门缝往里看，只能看到漆黑一片”",A1866:"“为一个电商网站的产品分类设计一个分类模型。”"};
+function pbtn(src,cls){return `<button class="pb ${cls}" data-src="audio/${src}.mp3"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>`}
+function renderGrid(t){
+  document.getElementById('gridText').textContent=TEXTS[t];
+  document.getElementById('gridBody').innerHTML = TYPES.map(([k,en,zh])=>
+    `<tr><th>${en}<small>${zh}</small></th><td>${pbtn(`grid_${t}_none`,'cb')}</td><td>${pbtn(`grid_${t}_${k}_40`,'c40')}</td><td>${pbtn(`grid_${t}_${k}_60`,'c60')}</td><td>${pbtn(`grid_${t}_${k}_80`,'c80')}</td></tr>`).join('');
+  bindAll();
+}
+document.getElementById('txtTabs').onclick=e=>{
+  const b=e.target.closest('.tab'); if(!b)return;
+  document.querySelectorAll('#txtTabs .tab').forEach(x=>x.classList.toggle('on',x===b));
+  renderGrid(b.dataset.t);
+};
+renderGrid('B1610');
+
+/* ---- section 2: ablation ---- */
+const ABL=[
+ ["基线","原版 CosyVoice3 · 无条件","不感知环境，永远用同一种平静语气。","grid_B1610_none","cb",false],
+ ["K=1 前缀","LM 侧单 token adapter · 0.69M","最早的 V1：方向学到了，但幅度明显不足（muted）。","abl_k1","c40",false],
+ ["K=4 前缀","LM 侧 4-token adapter · 2.23M","当选的 LM 侧方案：音高/亮度/语速的“Lombard 计划”基本到位。","abl_k4","c60",false],
+ ["仅 Flow 侧","Flow 全局向量 adapter · 0.22M","单独作用有限：只补能量，几乎不改变音高与语速。","abl_flow","cb",false],
+ ["LM + Flow","双侧条件化 · 2.45M","最终模型：计划 + 能量实现俱全，muted 问题解决，CER 反而更低。","abl_lmflow","c80",true],
+];
+document.getElementById('ablCards').innerHTML=ABL.map(([n,m,note,src,cls,win])=>
+ `<div class="card${win?' win':''}"><div class="name">${n}${win?' ⭐':''}</div><div class="meta">${m}</div><div class="note">${note}</div><div class="row">${pbtn(src,cls)}</div></div>`).join('');
+bindAll();
+
+/* ---- section 3: continuous ---- */
+const cs=document.getElementById('contSlider'), cv=document.getElementById('contVal'), ct=document.getElementById('contTag'), cp=document.getElementById('contPlay');
+function contUpdate(play){
+  const db=cs.value;
+  cv.textContent=db;
+  const trained=["40","60","80"].includes(db);
+  ct.textContent=trained?"（训练档位）":"（未训练 · 插值）";
+  ct.style.color=trained?"var(--acc2)":"var(--tx2)";
+  cp.dataset.src=`audio/cont9_white_${db}.mp3`;
+  cp.className='pb '+(db<=45?'c40':db<=65?'c60':'c80');
+  cp.style.width='56px';cp.style.height='56px';
+  if(play) toggle(cp);
+}
+cs.oninput=()=>contUpdate(false);
+cs.onchange=()=>contUpdate(true);
+cp.onclick=()=>toggle(cp);
+contUpdate(false);
+
+/* ---- section 4: noisy playback ---- */
+const NPB=[
+ ["babble · 多人交谈","snr0","SNR 0 dB（语音与噪声等响）","0.18","0.10"],
+ ["babble · 多人交谈","snr-5","SNR −5 dB（噪声更响）","0.47","0.30"],
+ ["white · 白噪声","snr0","SNR 0 dB（语音与噪声等响）","0.18","0.10"],
+ ["white · 白噪声","snr-5","SNR −5 dB（噪声更响）","0.47","0.30"],
+];
+document.getElementById('npbPairs').innerHTML=NPB.map(([env,snr,envd,c1,c2])=>{
+ const t=env.startsWith('babble')?'babble':'white';
+ return `<div class="pair"><h4>${env}</h4><div class="env">${envd} · 两版语音已响度归一</div><div class="vs">
+  <div class="row">${pbtn(`npb_${t}_${snr}_base`,'cb')}<div class="who">基线<small>原版 CosyVoice3</small></div><div class="cer">实验均值 CER<br><b>${c1}</b></div></div>
+  <div class="row">${pbtn(`npb_${t}_${snr}_lombard`,'c80')}<div class="who">Lombard 条件化<small>80 dB 条件合成</small></div><div class="cer">实验均值 CER<br><b>${c2}</b></div></div>
+ </div></div>`}).join('');
+bindAll();
+</script>
+</body>
+</html>
