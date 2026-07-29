@@ -22,15 +22,31 @@ token loss 与控制能力**负相关**，选型必须用声学评测套件；
 噪声环境可懂度在响度归一化后仍显著优于 base（0dB CER 0.10 vs 0.18）；
 OOD 退化统一归因为 level 通路衰减（方差分解）。
 
-## 仓库结构（增量覆盖式）
+## 复现指南（在任意新服务器上）
 
-本仓库只含**相对上游 CosyVoice 的新增文件**（原始实现零修改上游代码），目录结构与上游一致，
-可直接覆盖到上游 checkout 上使用：
+本仓库只含**相对上游 CosyVoice 的新增文件**（零修改上游代码，已验证工作区对上游无任何 diff），
+目录结构与上游一致，覆盖即用：
 
 ```bash
-git clone https://github.com/FunAudioLLM/CosyVoice.git   # 上游（实验基于 2026-06 的 cosyvoice3 分支点，commit 074ca6d 附近）
-cp -r LombardTTS/{cosyvoice,examples,tools} CosyVoice/    # 覆盖增量文件
+git clone https://github.com/FunAudioLLM/CosyVoice.git
+cd CosyVoice && git checkout 074ca6d                      # 实验所基于的确切上游 commit
+git submodule update --init third_party/Matcha-TTS
+cp -r ../LombardTTS/{cosyvoice,examples,tools} .          # 覆盖增量文件
+conda create -n cosyvoice python=3.10 && pip install -r ../LombardTTS/requirements-freeze.txt
+# 关键版本：torch 2.3.1+cu121 / transformers 4.51.3 / peft 0.15.2 / accelerate 1.14.0
 ```
+
+**迁移时必须改的绝对路径**（原样保留了实验时的配置，全部指向旧服务器 `/data2/niushihao/...`）：
+1. 全部 `conf/cosyvoice3_noise*.yaml` 里的 `noise_bank_path`（→ 本仓库 `assets/noise_banks/noise_bank.pt`）
+   和 `utt2noise_path`（由 `prepare_stage1_noise.py` 从语料重新生成）；
+2. `run_noise_train.sh` 里的 `PY=`（conda env 的 python 路径）；
+3. `tools/noisy_playback_eval.py` 等工具里的 `NOISE_DIR` / whisper `download_root`。
+
+**需另行下载/备份恢复的资产**：`Fun-CosyVoice3-0.5B`（ModelScope/HF 公开）、
+`BEATs_iter3_plus_AS2M.pt`（微软官方，链接易失效，建议用自己的备份）、训练语料（见文末备份清单）。
+训练 data.list 必须写**绝对路径**的 parquet（相对路径会静默 0 batch，见总结坑 3）。
+
+## 仓库结构
 
 | 路径 | 内容 |
 |---|---|
@@ -47,28 +63,46 @@ cp -r LombardTTS/{cosyvoice,examples,tools} CosyVoice/    # 覆盖增量文件
 | `checkpoints/` | **训练好的 adapter 权重**（从完整 ckpt 抽取，见下） |
 | `assets/noise_banks/` | 三份噪声 bank（基础 5×3 / DEMAND 18 类 / 连续 9 档） |
 
-## checkpoints/（可训练参数完整保留）
+## checkpoints/（全部实验的可训练参数完整保留）
+
+每个实验每 epoch 的全模型 ckpt 共 ~1.86TB 无法带走；但基座全冻结，**真正训练出的参数已全部
+从各实验的关键 epoch 抽出存于此**（基座另行下载后 `strict=False` 灌回即可完整复原）：
 
 | 文件 | 参数量 | 说明 |
 |---|---|---|
 | `llm_k4_ep98_noise_adapter.pt` | 2.23M | **主力** LM 侧 K=4 adapter（epoch 98） |
 | `flow_ep99_noise_adapter.pt` | 0.22M | **主力** Flow 侧 adapter（epoch 99） |
 | `llm_k1_adapter_ep99_noise_adapter.pt` | 0.69M | V1 K=1 基线 adapter |
+| `llm_k8_ep78_trainable.pt` | 4.07M | K=8 消融（epoch 78，评测所用） |
+| `llm_lora_ffn_ep33_trainable.pt` | 1.79M | 修复后 FFN-LoRA（epoch 33，曾为 token 指标最佳） |
+| `llm_lora_ep99_trainable.pt` | 9.49M | LoRA 全注意力变体 |
+| `llm_lora_ffn_all{,_lr2e5}_ep99_trainable.pt` | 7.32M | FFN-LoRA 全层变体（两种 LR） |
+| `llm_lora_ffn_cont_ep299_trainable.pt` | 1.79M | FFN-LoRA 续训至 epoch 299 |
+
+注意：LoRA 系变体的 warmstart 修复（peft 键名 bug，总结 §3）意味着加载 LoRA 权重时
+键名带 `base_model.model.` 前缀，需按 peft 包装后的模型灌入。
 
 加载方式：先正常加载 CosyVoice3 预训练 llm/flow，再对 noise 模型
 `load_state_dict(torch.load(...), strict=False)` 灌入 adapter 键
 （键名：`noise_adapter.*`）。基座 backbone 全冻结，不在本仓库
 （`Fun-CosyVoice3-0.5B` 官方下载）。
 
-## 不在仓库里的资产（原服务器路径）
+## 备份清单（离开原服务器前需转存网盘的文件，按优先级）
 
-- 完整 ckpt（含冻结 backbone，1.3~1.9G/个）与全部 epoch：
-  `codes/CosyVoice/examples/libritts/cosyvoice3/exp/`；
-  LoRA 实验的修复版 warmstart：`warmstart_FIXED_speechbase_plus_adapter.pt`
-  （**任何 LoRA 复现必须用它**，peft 键名 bug 见总结 §3）；
-- 自录 Lombard 语料（37G）：`datasets/lombard/stage1_instruction.zip` + `stage1_wav/`；
-  NOISEX 噪声源：`datasets/lombard/norm.zip`；训练 parquet：example 的 `data/`；
-- 合成 wav（63G）：`eval_out/`（本仓库剔除，csv/报告保留了全部指标与逐条明细）。
+| 优先级 | 文件（原服务器路径） | 大小 | 原因 |
+|---|---|---|---|
+| **P0 不可再生** | `datasets/lombard/stage1_instruction.zip` | 37G | 自录语料（instruction 集）原始包 |
+| **P0 不可再生** | `datasets/lombard/stage1_read.zip` | 38G | 自录语料（read 集）原始包 |
+| P1 | `datasets/lombard/norm.zip` | 42M | NOISEX 噪声源（5 类） |
+| P1 | `codes/beats/BEATs_iter3_plus_AS2M.pt` | 345M | BEATs 权重，官方链接易失效 |
+| P1 | example 的 `tensorboard/` | 98M | 全部训练曲线（论文图素材） |
+| P2 | `exp/cosyvoice3_noise_k4/llm/epoch_98_whole.pt` + `exp/cosyvoice3_noise_flow/flow/epoch_99_whole.pt` | 3.2G | 主力完整 ckpt（保险；理论上 adapter+官方基座可复原） |
+| P2 | `exp/cosyvoice3_noise_adapter/llm/warmstart_FIXED_speechbase_plus_adapter.pt` | 2.0G | LoRA 修复 warmstart（可由基座+脚本重做，备份省事） |
+| P3 可再生 | example 的 `data/`（训练 parquet） | 8.1G | 可由语料 zip + prep 脚本重建（需 GPU 提特征） |
+| 不必备份 | `exp/` 其余全部 epoch（~1.8T）、`eval_out/` 合成 wav（63G）、`stage1_wav/`/`stage1_read_wav/`（zip 的解包）、`Fun-CosyVoice3-0.5B`（公开可下） | — | 可再生或公开资源 |
+
+另：`pretained/{flow20-3best.pt(430M), rank3-ref-beta.pt(2.4G)}` 来历未见于实验记录（疑似手动下载的
+第三方 ckpt），未列入清单——如有印象请自行判断。`pretained/spk2info.pt`（spk-OOD 评测用）已存入本仓库 `assets/`。
 
 ## 环境
 
