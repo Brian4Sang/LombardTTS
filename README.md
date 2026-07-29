@@ -74,10 +74,9 @@ conda create -n cosyvoice python=3.10 && pip install -r ../LombardTTS/requiremen
 | `flow_ep99_noise_adapter.pt` | 0.22M | **主力** Flow 侧 adapter（epoch 99） |
 | `llm_k1_adapter_ep99_noise_adapter.pt` | 0.69M | V1 K=1 基线 adapter |
 | `llm_k8_ep78_trainable.pt` | 4.07M | K=8 消融（epoch 78，评测所用） |
-| `llm_lora_ffn_ep33_trainable.pt` | 1.79M | 修复后 FFN-LoRA（epoch 33，曾为 token 指标最佳） |
-| `llm_lora_ep99_trainable.pt` | 9.49M | LoRA 全注意力变体 |
-| `llm_lora_ffn_all{,_lr2e5}_ep99_trainable.pt` | 7.32M | FFN-LoRA 全层变体（两种 LR） |
-| `llm_lora_ffn_cont_ep299_trainable.pt` | 1.79M | FFN-LoRA 续训至 epoch 299 |
+| `llm_lora_ffn_all_lr2e5_ep33_trainable.pt` | 7.32M | **修复后 V6 FFN-LoRA**（best CV 2.761 @ep33，曾为 token 指标最佳；已由 tensorboard 曲线核实此 run 即 V6） |
+| `llm_lora_ffn_all_lr2e5_ep99_trainable.pt` | 7.32M | V6 训满 100ep 的终点（ep33 后已过拟合，见下方曲线） |
+| `llm_lora{,_ffn,_ffn_all}_ep99 / llm_lora_ffn_cont_ep299` | 1.79~9.49M | ⚠️ peft 键名 bug 作废的 V2-V5 及其续训（CV loss 停在 4.6~5.0，训在文本 Qwen2 上），仅作存档 |
 
 注意：LoRA 系变体的 warmstart 修复（peft 键名 bug，总结 §3）意味着加载 LoRA 权重时
 键名带 `base_model.model.` 前缀，需按 peft 包装后的模型灌入。
@@ -87,6 +86,17 @@ conda create -n cosyvoice python=3.10 && pip install -r ../LombardTTS/requiremen
 （键名：`noise_adapter.*`）。基座 backbone 全冻结，不在本仓库
 （`Fun-CosyVoice3-0.5B` 官方下载）。
 
+## 训练曲线
+
+由 `tools/plot_tb_curves.py` 从 tensorboard 事件文件渲染（仅含有效实验；已按事件文件时间
+处理过重启覆盖）。注意：**token CV loss/acc 与 Lombard 控制能力负相关**（K=8 loss 更低但
+条件声学失效；V6 acc 最高但控制不如 K=4），模型选型以声学评测套件为准——曲线仅用于
+判断收敛与过拟合。
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/curves/lm_cv_loss_dark.png"><img src="assets/curves/lm_cv_loss_light.png" alt="LM-side CV loss"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/curves/lm_cv_acc_dark.png"><img src="assets/curves/lm_cv_acc_light.png" alt="LM-side CV acc"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/curves/flow_loss_dark.png"><img src="assets/curves/flow_loss_light.png" alt="Flow loss"></picture>
+
 ## 备份清单（离开原服务器前需转存网盘的文件，按优先级）
 
 | 优先级 | 文件（原服务器路径） | 大小 | 原因 |
@@ -95,7 +105,7 @@ conda create -n cosyvoice python=3.10 && pip install -r ../LombardTTS/requiremen
 | **P0 不可再生** | `datasets/lombard/stage1_read.zip` | 38G | 自录语料（read 集）原始包 |
 | P1 | `datasets/lombard/norm.zip` | 42M | NOISEX 噪声源（5 类） |
 | P1 | `codes/beats/BEATs_iter3_plus_AS2M.pt` | 345M | BEATs 权重，官方链接易失效 |
-| P1 | example 的 `tensorboard/` | 98M | 全部训练曲线（论文图素材） |
+| P1 | example 的 `tensorboard/` | 98M | 原始事件文件（曲线图已渲染进本仓库 `assets/curves/`，原始文件备份后可重画） |
 | P2 | `exp/cosyvoice3_noise_k4/llm/epoch_98_whole.pt` + `exp/cosyvoice3_noise_flow/flow/epoch_99_whole.pt` | 3.2G | 主力完整 ckpt（保险；理论上 adapter+官方基座可复原） |
 | P2 | `exp/cosyvoice3_noise_adapter/llm/warmstart_FIXED_speechbase_plus_adapter.pt` | 2.0G | LoRA 修复 warmstart（可由基座+脚本重做，备份省事） |
 | P3 可再生 | example 的 `data/`（训练 parquet） | 8.1G | 可由语料 zip + prep 脚本重建（需 GPU 提特征） |
