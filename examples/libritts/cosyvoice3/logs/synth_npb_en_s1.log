@@ -1,0 +1,44 @@
+[2026-07-23 17:16:20,146] [INFO] [real_accelerator.py:203:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+/data2/niushihao/miniconda3/envs/cosyvoice/lib/python3.10/site-packages/pyworld/__init__.py:13: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+2026-07-23 17:16:56,386 INFO input frame rate=25
+/data2/niushihao/miniconda3/envs/cosyvoice/lib/python3.10/site-packages/torch/nn/utils/weight_norm.py:28: UserWarning: torch.nn.utils.weight_norm is deprecated in favor of torch.nn.utils.parametrizations.weight_norm.
+  warnings.warn("torch.nn.utils.weight_norm is deprecated in favor of torch.nn.utils.parametrizations.weight_norm.")
+2026-07-23 17:17:05,158 INFO input frame rate=25
+[shard 1] 20/544 texts
+[shard 1] 40/544 texts
+[shard 1] 60/544 texts
+[shard 1] 80/544 texts
+[shard 1] 100/544 texts
+[shard 1] 120/544 texts
+[shard 1] 140/544 texts
+[shard 1] 160/544 texts
+[shard 1] 180/544 texts
+[shard 1] 200/544 texts
+[shard 1] 220/544 texts
+[shard 1] 240/544 texts
+[shard 1] 260/544 texts
+[shard 1] 280/544 texts
+[shard 1] 300/544 texts
+[shard 1] 320/544 texts
+[shard 1] 340/544 texts
+[shard 1] 360/544 texts
+[shard 1] 380/544 texts
+[shard 1] 400/544 texts
+[shard 1] 420/544 texts
+[shard 1] 440/544 texts
+[shard 1] 460/544 texts
+[shard 1] 480/544 texts
+[shard 1] 500/544 texts
+[shard 1] 520/544 texts
+[shard 1] 540/544 texts
+manifest -> /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/eval_out/lombard_suite/noisy_playback/en/manifest_shard1.csv
+2026-07-23 23:10:56,301 DEBUG Attempting to acquire lock 139823526921648 on /data2/niushihao/.triton/autotune/Fp16Matmul_2d_kernel.pickle.lock
+2026-07-23 23:10:56,321 DEBUG Lock 139823526921648 acquired on /data2/niushihao/.triton/autotune/Fp16Matmul_2d_kernel.pickle.lock
+2026-07-23 23:10:56,331 DEBUG Attempting to release lock 139823526921648 on /data2/niushihao/.triton/autotune/Fp16Matmul_2d_kernel.pickle.lock
+2026-07-23 23:10:56,331 DEBUG Lock 139823526921648 released on /data2/niushihao/.triton/autotune/Fp16Matmul_2d_kernel.pickle.lock
+2026-07-23 23:10:56,346 DEBUG Attempting to acquire lock 139823526921792 on /data2/niushihao/.triton/autotune/Fp16Matmul_4d_kernel.pickle.lock
+2026-07-23 23:10:56,346 DEBUG Lock 139823526921792 acquired on /data2/niushihao/.triton/autotune/Fp16Matmul_4d_kernel.pickle.lock
+2026-07-23 23:10:56,360 DEBUG Attempting to release lock 139823526921792 on /data2/niushihao/.triton/autotune/Fp16Matmul_4d_kernel.pickle.lock
+2026-07-23 23:10:56,360 DEBUG Lock 139823526921792 released on /data2/niushihao/.triton/autotune/Fp16Matmul_4d_kernel.pickle.lock

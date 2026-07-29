@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/data2/niushihao/codes/CosyVoice/tools/noisy_playback_eval.py", line 298, in <module>
+    {'synth': cmd_synth, 'asr': cmd_asr, 'report': cmd_report}[args.cmd](args)
+  File "/data2/niushihao/codes/CosyVoice/tools/noisy_playback_eval.py", line 189, in cmd_asr
+    model = whisper.load_model('large-v3', device=args.device,
+  File "/data2/niushihao/miniconda3/envs/cosyvoice/lib/python3.10/site-packages/whisper/__init__.py", line 156, in load_model
+    return model.to(device)
+  File "/data2/niushihao/miniconda3/envs/cosyvoice/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1173, in to
+    return self._apply(convert)
+  File "/data2/niushihao/miniconda3/envs/cosyvoice/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/data2/niushihao/miniconda3/envs/cosyvoice/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  File "/data2/niushihao/miniconda3/envs/cosyvoice/lib/python3.10/site-packages/torch/nn/modules/module.py", line 779, in _apply
+    module._apply(fn)
+  [Previous line repeated 2 more times]
+  File "/data2/niushihao/miniconda3/envs/cosyvoice/lib/python3.10/site-packages/torch/nn/modules/module.py", line 804, in _apply
+    param_applied = fn(param)
+  File "/data2/niushihao/miniconda3/envs/cosyvoice/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1159, in convert
+    return t.to(
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 

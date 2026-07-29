@@ -1,0 +1,228 @@
+================================================================================
+CosyVoice3 + 冻结BEATs 噪音条件 TTS —— 客观声学特征评测报告
+日期: 2026-06-21
+评测对象: adapter epoch_99  (说话人 tianqing)
+================================================================================
+
+【一句话结论】
+  模型确实学到了 Lombard 效应的"方向"——尤其 能量(rms) 与 高频/频谱亮度
+  (hf_ratio / centroid) 这两条最核心线索, 随噪音 dB 升高朝真实录音同方向变化
+  (趋势一致性 5/5、5/5、4/5); 但 效果强度明显偏弱(muted Lombard), 且 基频(F0)
+  抬升这条线索几乎没学到。
+
+================================================================================
+0. 我们做过哪些实验(总览)
+================================================================================
+  方案: 给 CosyVoice3 LLM 加冻结 BEATs 噪音编码器(768维), 经 noise_adapter 投影
+        成 1 个前缀 token 插在 <sos> 后, 按 (场景类型 × dB) 条件化生成 Lombard 语音。
+        硬约束: 全增量, 不改 CosyVoice 原文件。dB 通过噪音波形 SPL 缩放编码进 BEATs。
+
+  训练版本(单卡 4090, 数据 lombard stage1 28.4h, train17499/dev357):
+    V1 adapter-only   : 冻结Qwen2, 只训 noise_adapter(0.69M); lr1e-4; 100ep
+                        best CV ep97/ep99 ≈ 2.97/0.27; 全程稳, 无过拟合。
+    V2 LoRA qkvo+ffn  : LoRA(9.49M) r16/a32; lr1e-4; 100ep
+                        best CV ep20 3.51 [!! base错误, 见§7, 结论无效]
+    V3 LoRA down_proj : 仅FFN输出投影 LoRA(1.8M) r8/a8; lr1e-5; 100ep
+                        best CV ep99 4.68 [!! base错误, 见§7, 结论无效]
+    V4 V3续训(+200ep): warm-start ep99, lr5e-5, 到 ep299
+                        best CV ep299 3.96 [!! base错误, 见§7, 结论无效]
+    V5 LoRA ffn_all   : gate/up/down r16/a16(7.3M); lr1e-4; 100ep
+                        best CV ep23 3.95 [!! base错误, 见§7, 结论无效]
+    V6 FFN-LoRA+adapter(修复base): gate/up/down r16/a16; warm-start 已训adapter+语音
+                        backbone; lr2e-5; 100ep。best CV ep33 2.761/0.293; ep33后缓慢
+                        过拟合(ep99 回 2.974)。【正确 base 下首个超过 adapter 的配置】
+
+  *** 重要: V2-V5 的所有 LoRA 都因 peft 改名 bug 用错了 base(训在原始文本 Qwen2 上,
+      而非语音训练的 llm.pt), 故"LoRA 打不过 adapter / 过拟合 / 欠拟合"等结论全部无效。
+      修复 base 后(V6), FFN-LoRA+adapter 反而稳超 adapter-only。详见 §7。 ***
+  评测/工具:
+    - tools/verify_noise_llm.py  : token级条件发散验证(4版均生效)。
+    - tools/synth_noise.py       : 全音频合成(noise-LM -> flow -> hift), 固定说话人,
+                                   只变噪音; 支持 spk2embedding.pt / spk2info.pt 两种格式。
+    - tools/eval_noise_features.py: 本报告所用客观特征评测(下述)。
+  结论(更新): 修复 base bug 前, adapter-only(V1, 2.97) 看似最佳; 修复后 V6
+        (FFN-LoRA+adapter, 正确语音backbone, lr2e-5)以 best ep33 = 2.761/0.293 超过
+        adapter-only(↓7% loss, acc +0.023), 成为当前最佳。本报告 §1-§5 的客观评测仍基于
+        adapter ep99(V1, base 正确), 结论不受 bug 影响; 后续可用 V6 ep33 复测。
+
+================================================================================
+1. 评测方法
+================================================================================
+  - 合成: adapter ep99 + 说话人 tianqing(pretained/spk2info.pt), 固定说话人 ->
+          不同 wav 之间只有噪音条件在变。
+  - 样本: 100 条不同文本 × 16 条件(none + 5类型×3dB) = 1600 条合成。
+          (每条文本跑全部条件 -> 控制了文本变量)
+  - 真实参照: 对真实 Lombard 录音 stage1_wav 每条件取 ≤80 条, 算同一套特征 = 1200 条。
+  - 特征(均为 Lombard 已知会动的维度):
+      rms_db        能量/响度
+      f0_mean/std   基频均值/变化(pyworld harvest)
+      centroid      谱质心(Hz)
+      hf_ratio      >1kHz 高频能量占比(谱倾斜代理)
+      voiced_ratio  浊音帧占比
+      dur           时长(固定文本下反映语速)
+  - 判据: 合成 与 真实 各自看"特征是否随 dB 单调", 重点比"40->80 的方向(斜率符号)
+          是否一致"。绝对值不可比(说话人/vocoder 域不同), 只比方向。
+  数据: eval_out/adapter_ep99_tianqing/{synth_features.csv, real_features.csv}
+
+================================================================================
+2. 结果 (A)
+================================================================================
+2.1 真实录音的 Lombard 指纹 (dB 越高 ->)
+    rms_db   ↑ 5/5   越吵说得越响
+    f0_mean  ↑ 4/5   音调升高
+    centroid ↑ 4/5   频谱重心上移
+    hf_ratio ↑ 5/5   高频能量占比增大(频谱变亮)
+    -> 教科书式 Lombard, 主要体现在 能量 + 频谱亮度 + 基频。
+
+2.2 合成 vs 真实 趋势一致性(核心结果, 命中=方向相同的噪音类型数)
+    特征          一致   说明
+    rms_db        5/5 ✓  完美吻合: dB↑ -> 更响
+    hf_ratio      5/5 ✓  完美吻合: dB↑ -> 频谱更亮
+    voiced_ratio  5/5 ✓  吻合
+    centroid      4/5 ✓  基本吻合
+    f0_mean       3/5    偏弱、不稳定
+    dur           3/5    弱
+    f0_std        2/5    基本没学到
+    -> 模型在"能量"和"高频/频谱亮度"两条最可靠线索上方向命中真实录音, 说明它
+       确实读懂了噪音条件并朝正确维度调节。
+
+2.3 效果强度: 方向对但幅度偏小(muted)
+    真实 white 能量 40->80 跨度 +3.7 dB, 合成仅 +1.4 dB。
+    真实 white hf_ratio 0.11->0.18, 合成仅 0.10->0.12。
+    -> Lombard"做对了方向, 但做小了"。
+    none(无条件)基线: rms -14.1(比所有噪音档更响)、dur 4.59(更短)、voiced 0.87
+       -> 无条件输出自成一格, 印证噪音前缀确实在改变发声风格。
+
+================================================================================
+3. 成因分析与改进方向 (C)
+================================================================================
+3.1 为什么"强度偏弱"
+    (a) dB 靠 SPL 缩放编码进 BEATs, 但 BEATs 是 AudioSet 内容分类模型, 对绝对响度
+        不敏感 -> 不同 dB 的 BEATs 向量差异偏小, 给 adapter 的"级别"信号弱。
+    (b) 单个前缀 token + 冻结 LLM: 1 个 token 改变整句韵律的杠杆有限, 冻结的 Qwen2
+        也倾向于"保守", 抵抗大幅风格漂移。
+    (c) 训练 noise_dropout=0.1 让模型学了"无条件"兜底, 也会稀释条件强度。
+
+3.2 为什么"F0 抬升没学到"
+    F0/音高在 CosyVoice 链路里主要由 flow+hift(及固定的说话人embedding)决定, 而
+    我们只条件化了 LLM(出 speech token)。speech token 偏语义/内容, 对最终基频的
+    杠杆有限 -> LLM 端的噪音条件难以推动 F0。能量/频谱亮度受 token 影响更直接, 所以
+    学得好; F0 学得差。
+
+3.3 改进方向(按性价比排序)
+    1) 显式级别通路: 打开 use_level_embedding(现为 False)或直接喂标量 dB, 给一条
+       干净、强的"级别"信号, 不依赖 BEATs 对响度的弱敏感。预期直接增强能量幅度。
+    2) 增大注入容量: 前缀从 1 token 扩到 K 个 token, 或把 noise_adapter 换成小 MLP,
+       让条件有更多自由度改韵律。
+    3) 条件化 flow: 把噪音条件也接进 flow(不仅 LLM), 才有机会真正推动 F0/能量幅度
+       ——这是拿下 F0 维度的关键(架构改动较大)。
+    4) 降低/退火 noise_dropout, 或训练时加"条件对比"正则, 放大档间差异。
+    5) 验证 noise_bank 的 dB 可分性是否转化为 adapter 后的线性杠杆(README 诊断只证
+       了可分 acc, 不等于幅度杠杆)。
+
+================================================================================
+4. 集外说话人 (OOD speaker): tianqing / zhihao
+================================================================================
+  背景: 之前评测/合成用的 spk 1021 取自 data/stage1_dev/spk2embedding.pt, 是本语料
+        (dev划分)的 per-id campplus 向量 —— 域内。后改用 pretained/spk2info.pt 的
+        tianqing 时, 听感明显变差。
+
+  排查与结论:
+  - (代码已确认) LM 在训练 forward 与推理 inference 中都不接收任何说话人 embedding;
+    speech_embedding 只是 FSQ token 表(sos/task/speech), 不是 spk。说话人信息只进
+    flow(决定音色)。
+  - (实验已确认) 同文本同条件下, spk 1021 与 tianqing 生成的 speech token 16/16 逐条
+    完全相同 -> Lombard 内容与说话人无关。
+  - 因此"渲染好坏"100% 取决于冻结的 base flow 如何把某个 campplus 向量映射成音色,
+    与我们的噪音训练无关(flow 我们没训)。"1021 训练见过所以好" 的说法不成立。
+  - 几何检查: tianqing 对语料说话人的平均余弦仅 0.077、zhihao 0.101, 远低于语料内部
+    均值 0.229; 1021 是语料内典型向量。即 tianqing/zhihao 是与本语料差异很大的嗓音。
+  - pretained/ 里的 flow20-3best.pt / rank3-ref-beta.pt 实为一套 CosyVoice2 模型
+    (flow input_embedding 6561x512、LLM 带 llm_embedding), 与 CV3 架构不兼容
+    (实测 load size mismatch)。tianqing/zhihao 的 embedding 本就是配这套 CV2 模型的。
+  保留: 上述"非典型"是相对本语料, 不等于相对 base flow 自身的(大规模多说话人)预训练
+        分布; 且未客观量化 tianqing"差多少", 可能含主观成分。
+  最可能机制: noise-LM 出的 token 带 lombard 语料风格韵律, 冻结 flow 再配一个与语料
+        差异大的音色 -> 这种"语料风格token × 异类音色"组合渲染不如配语料内音色自然。
+  启示: demo/评测优先用域内说话人; 若要 tianqing 这类目标音色, 需把其数据纳入 CV3
+        训练, 或给一段参考音频走 zero-shot prompt(spk2info 只有 embedding 无音频)。
+
+================================================================================
+5. 集外噪音 (OOD noise): DEMAND 11 个响噪音
+================================================================================
+  目的: 测训练未见过的噪音类型, dB->Lombard 映射能否泛化。
+  噪音: asset/demand/selected 的 11 个响噪音(DLIVING/NPARK/NRIVER/PCAFETER/PRESTO/
+        PSTATION/SCAFE/SPSQUARE/STRAFFIC/TBUS/TMETRO), 16kHz/~300s。
+  预处理: 复用 tools/extract_noise_bank.py(同一套: 5s裁剪 -> RMS归一到0.05 -> 居中SPL
+        增益 40=×0.1/60=×1/80=×10 -> BEATs 768维, 每条件20裁剪)。
+        因为先 RMS 归一再加 dB 增益, 噪音"只有一种强度"不影响 -> 自动造出三档。
+        产物: /data2/niushihao/datasets/lombard/noise_bank_demand.pt(54条件)。
+  合成: adapter ep99 + spk 1021, 50 文本 × 11 噪音 × 3 dB。
+
+  结果(40->80, 上升的噪音数/11, 平均变化):
+    rms_db    9/11  +0.85 dB     越吵越响
+    centroid 10/11  +24 Hz       频谱上移
+    hf_ratio 10/11  +0.012       频谱变亮
+    f0_mean  10/11  +2.9 Hz      音调升高(集外这里比集内3/5更稳)
+    voiced   9/11   +0.014
+    dur      7/11   +0.04        弱
+
+  结论:
+  - dB->Lombard 被学成了"与噪音类型基本无关"的映射 -> 对集外噪音照样生效, 能量/谱质心/
+    高频/F0 在 9-10/11 的新噪音上随 dB 上升, 方向命中率与集内持平, 未因噪音没见过而失效。
+  - 为什么泛化: dB 通过对任意噪音做相同 SPL 缩放再过 BEATs 编码, "响度"信号本就与噪音
+    内容弱相关, 故迁移到新噪音; 噪音类型身份集外, 但 dB 级别机制同一套。
+  保留: 同样是 muted(能量 40->80 仅 +0.85dB vs 真实 ~+3.7dB); 且 DEMAND 无真实 Lombard
+        录音可对照, 只验了"随dB上升"(=集内已确立的正确方向), 未比"是否吻合真实"。
+
+================================================================================
+6. 可听样本 & 数据位置
+================================================================================
+  tianqing 听感样本(adapter ep99, 16 条件): synth_out/adapter_ep99_tianqing/
+  集外噪音听感(spk 1021, 11响噪音×3dB): synth_out/demand_1021_adapter_ep99/
+  其它版本听感(spk 1021): synth_out/{adapter_ep97, adapter_ep99, lora_ep20,
+     lora_ep99, lora_ffn_ep99, lora_ffn_cont_ep299}/
+  特征明细 CSV:
+     集内 5噪音 : eval_out/adapter_ep99_tianqing/{synth_features.csv, real_features.csv}
+     集外噪音   : eval_out/demand_1021_adapter_ep99/synth_features.csv
+  噪音 bank: noise_bank.pt(5 NOISEX) / noise_bank_demand.pt(18 DEMAND, 含上述11响)
+  V6 best 听感(spk 1021, ep33): synth_out/lora_ffn_all_lr2e5_FIXED_ep33/
+  (注: 多文本评测合成为省盘只算特征未存wav; 需要可加 --save_wav 重跑落盘)
+
+================================================================================
+7. 重大修正: LoRA base bug 与修复 (影响 V2-V5)
+================================================================================
+  现象: 所有 LoRA 版(V2-V5)CV 都明显差于 adapter-only, 且 adapter 热启动也救不了
+        (epoch0 CV 冲到 5-6 而非 ~2.97)。
+
+  根因(已用代码+权重对比确认):
+  - 训练脚本对所有版本统一 --checkpoint pretrained_models/.../llm.pt(CosyVoice3 语音
+    训练过的 backbone + speech_embedding + llm_decoder)。
+  - 但 lora=True 时 peft 把 Qwen2 backbone 改名:
+        非peft: llm.model.model.layers...
+        peft  : llm.model.base_model.model.model.layers...  (LoRA目标层还多 .base_layer)
+    train.py 用 strict=False 加载 -> backbone 键名全对不上 -> llm.pt 的语音 backbone
+    根本没灌进去, backbone 停留在构造时的 qwen_pretrain_path=CosyVoice-BlankEN
+    (原始 Qwen2 文本模型)。
+  - 验证: CosyVoice-BlankEN 与 llm.pt 的 backbone 权重 相对差 0.54-0.80(完全不同)。
+    speech_embedding/llm_decoder/noise_adapter 不被 peft 改名, 仍正确加载。
+  - 即 V2-V5 = 文本backbone + 语音输入/输出头 + LoRA 硬撑 -> 只能到 3.5-4.7, 追不上
+    用了正确语音backbone的 adapter-only(2.97)。故那些 LoRA 结论(过拟合/欠拟合/打不过
+    adapter)均无效。
+  - adapter-only(V1)无 peft, llm.pt 正确加载, 不受影响。
+
+  修复: 构造 lora 模型(得到其 peft 命名的 state_dict), 把 llm.pt 的 backbone 按
+        peft 名(插入 base_model.model. 与 .base_layer)重映射灌入, 再并入已训
+        noise_adapter, LoRA 置零, 存为
+        exp/cosyvoice3_noise_adapter/llm/warmstart_FIXED_speechbase_plus_adapter.pt。
+        校验: 该 ckpt 载回模型 missing=0 unexpected=0; backbone==llm.pt;
+        noise_adapter==已训; lora_B 全零; token 合成与 adapter ep99 逐条相同
+        (= step0 精确复现 adapter-only 2.97 起点)。
+        => 以后任何 LoRA 训练都必须用这种 peft-命名重映射的 ckpt 作 --checkpoint,
+           否则 backbone 用错。
+
+  修复后结果(V6, FFN-LoRA gate/up/down r16/a16 + 已训adapter热启动, lr2e-5, 100ep):
+        ep0 2.933/0.275(已超adapter) -> best ep33 2.761/0.293 -> ep99 2.974(缓慢过拟合)
+        ep33 合成输出完整稳定(无 V5 ep99 那种截断)。
+        => 正确 base 上, FFN-LoRA 在 adapter 之上再降 ~7% loss、acc +0.023, 是当前最佳。
+================================================================================

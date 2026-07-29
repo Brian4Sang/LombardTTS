@@ -1,0 +1,383 @@
+[run_noise_train] variant=lora_ffn_all_lr2e5 config=conf/cosyvoice3_noise_lora_ffn_all_lr2e5.yaml model_dir=/data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm
+[2026-06-22 10:22:04,064] [INFO] [real_accelerator.py:203:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+[0;93m2026-06-22 10:22:09.185091477 [W:onnxruntime:, transformer_memcpy.cc:74 ApplyImpl] 15 Memcpy nodes are added to the graph main_graph for CUDAExecutionProvider. It might have negative impact on performance (including unable to run CUDA graph). Set session_options.log_severity_level=1 to see the detail logs before this message.[m
+[0;93m2026-06-22 10:22:09.190875898 [W:onnxruntime:, session_state.cc:1166 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.[m
+[0;93m2026-06-22 10:22:09.190903968 [W:onnxruntime:, session_state.cc:1168 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.[m
+/data2/niushihao/miniconda3/envs/cosyvoice/lib/python3.10/site-packages/pyworld/__init__.py:13: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+2026-06-22 10:22:10,564 INFO training on multiple gpus, this gpu 0, rank 0, world_size 1
+2026-06-22 10:22:23,374 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/init.pt
+start step 0 start epoch -1
+2026-06-22 10:22:23,376 INFO Epoch 0 TRAIN info lr 2e-05 rank 0
+2026-06-22 10:22:23,376 INFO using accumulate grad, new batch size is 2 times larger than before
+[rank0]:[W reducer.cpp:1389] Warning: find_unused_parameters=True was specified in DDP constructor, but did not find any unused parameters in the forward pass. This flag results in an extra traversal of the autograd graph every iteration,  which can adversely affect performance. If your model indeed never has any unused parameters in the forward pass, consider turning this flag off. Note that this warning may be a false positive if your model has flow control causing later iterations to have unused parameters. (function operator())
+2026-06-22 10:22:54,709 DEBUG TRAIN Batch 0/100 loss 6.165130 acc 0.002652 lr 0.00002000 grad_norm 7.484806 rank 0
+2026-06-22 10:23:10,166 DEBUG TRAIN Batch 0/200 loss 4.065101 acc 0.038690 lr 0.00002000 grad_norm 2.956630 rank 0
+2026-06-22 10:23:26,298 DEBUG TRAIN Batch 0/300 loss 3.614815 acc 0.078209 lr 0.00002000 grad_norm 1.467668 rank 0
+2026-06-22 10:23:41,689 DEBUG TRAIN Batch 0/400 loss 3.429053 acc 0.065202 lr 0.00002000 grad_norm 1.661462 rank 0
+2026-06-22 10:23:57,799 DEBUG TRAIN Batch 0/500 loss 3.347622 acc 0.103391 lr 0.00002000 grad_norm 1.205426 rank 0
+2026-06-22 10:24:13,367 DEBUG TRAIN Batch 0/600 loss 3.393490 acc 0.053042 lr 0.00002000 grad_norm 2.166973 rank 0
+2026-06-22 10:24:29,320 DEBUG TRAIN Batch 0/700 loss 3.145432 acc 0.122271 lr 0.00002000 grad_norm 1.264794 rank 0
+2026-06-22 10:24:44,758 DEBUG TRAIN Batch 0/800 loss 3.148465 acc 0.088213 lr 0.00002000 grad_norm 1.900724 rank 0
+2026-06-22 10:24:57,219 INFO Epoch 0 Step 440 on_batch_end True CV rank 0
+2026-06-22 10:25:18,541 DEBUG CV Batch 0/100 loss 6.151216 acc 0.112210  rank 0
+2026-06-22 10:25:25,264 INFO Epoch 0 Step 440 CV info lr 2e-05 0 rank loss 6.117447418158128 acc 0.12433450541221629
+2026-06-22 10:25:27,639 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_0_whole.pt
+2026-06-22 10:25:27,652 INFO Epoch 1 TRAIN info lr 2e-05 rank 0
+2026-06-22 10:25:27,652 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 10:25:58,567 DEBUG TRAIN Batch 1/100 loss 3.121330 acc 0.123787 lr 0.00002000 grad_norm 1.385926 rank 0
+2026-06-22 10:26:13,549 DEBUG TRAIN Batch 1/200 loss 2.811902 acc 0.173469 lr 0.00002000 grad_norm 1.562661 rank 0
+2026-06-22 10:26:29,317 DEBUG TRAIN Batch 1/300 loss 3.115678 acc 0.114658 lr 0.00002000 grad_norm 1.845572 rank 0
+2026-06-22 10:26:44,410 DEBUG TRAIN Batch 1/400 loss 2.808181 acc 0.157237 lr 0.00002000 grad_norm 2.691281 rank 0
+2026-06-22 10:26:59,953 DEBUG TRAIN Batch 1/500 loss 3.015095 acc 0.129172 lr 0.00002000 grad_norm 2.444527 rank 0
+2026-06-22 10:27:15,106 DEBUG TRAIN Batch 1/600 loss 2.821238 acc 0.149898 lr 0.00002000 grad_norm 2.388753 rank 0
+2026-06-22 10:27:30,467 DEBUG TRAIN Batch 1/700 loss 2.948246 acc 0.127346 lr 0.00002000 grad_norm 2.188274 rank 0
+2026-06-22 10:27:45,244 DEBUG TRAIN Batch 1/800 loss 2.948811 acc 0.122314 lr 0.00002000 grad_norm 2.609171 rank 0
+2026-06-22 10:27:57,061 INFO Epoch 1 Step 879 on_batch_end True CV rank 0
+2026-06-22 10:28:18,587 DEBUG CV Batch 1/100 loss 5.601067 acc 0.136133  rank 0
+2026-06-22 10:28:25,430 INFO Epoch 1 Step 879 CV info lr 2e-05 0 rank loss 5.58822159990877 acc 0.14731554772590055
+2026-06-22 10:28:28,038 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_1_whole.pt
+2026-06-22 10:28:28,058 INFO Epoch 2 TRAIN info lr 2e-05 rank 0
+2026-06-22 10:28:28,058 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 10:28:59,674 DEBUG TRAIN Batch 2/100 loss 2.826575 acc 0.137428 lr 0.00002000 grad_norm 2.950420 rank 0
+2026-06-22 10:29:15,272 DEBUG TRAIN Batch 2/200 loss 2.695575 acc 0.131868 lr 0.00002000 grad_norm 4.501204 rank 0
+2026-06-22 10:29:31,455 DEBUG TRAIN Batch 2/300 loss 2.662299 acc 0.170413 lr 0.00002000 grad_norm 2.201509 rank 0
+2026-06-22 10:29:46,736 DEBUG TRAIN Batch 2/400 loss 2.735214 acc 0.141658 lr 0.00002000 grad_norm 3.073007 rank 0
+2026-06-22 10:30:02,812 DEBUG TRAIN Batch 2/500 loss 2.707130 acc 0.165618 lr 0.00002000 grad_norm 3.033507 rank 0
+2026-06-22 10:30:18,739 DEBUG TRAIN Batch 2/600 loss 2.571993 acc 0.193836 lr 0.00002000 grad_norm 3.780098 rank 0
+2026-06-22 10:30:34,623 DEBUG TRAIN Batch 2/700 loss 2.761396 acc 0.126214 lr 0.00002000 grad_norm 4.297296 rank 0
+2026-06-22 10:30:49,781 DEBUG TRAIN Batch 2/800 loss 2.655890 acc 0.145049 lr 0.00002000 grad_norm 4.019865 rank 0
+2026-06-22 10:31:02,075 INFO Epoch 2 Step 1318 on_batch_end True CV rank 0
+2026-06-22 10:31:23,959 DEBUG CV Batch 2/100 loss 5.193534 acc 0.149504  rank 0
+2026-06-22 10:31:30,791 INFO Epoch 2 Step 1318 CV info lr 2e-05 0 rank loss 5.227048305069365 acc 0.16150980373369714
+2026-06-22 10:31:33,423 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_2_whole.pt
+2026-06-22 10:31:33,441 INFO Epoch 3 TRAIN info lr 2e-05 rank 0
+2026-06-22 10:31:33,441 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 10:32:05,209 DEBUG TRAIN Batch 3/100 loss 2.662873 acc 0.147987 lr 0.00002000 grad_norm 3.912166 rank 0
+2026-06-22 10:32:20,540 DEBUG TRAIN Batch 3/200 loss 2.639080 acc 0.174737 lr 0.00002000 grad_norm 3.969788 rank 0
+2026-06-22 10:32:36,661 DEBUG TRAIN Batch 3/300 loss 2.426901 acc 0.198903 lr 0.00002000 grad_norm 4.239976 rank 0
+2026-06-22 10:32:52,272 DEBUG TRAIN Batch 3/400 loss 2.519953 acc 0.196126 lr 0.00002000 grad_norm 3.455161 rank 0
+2026-06-22 10:33:08,089 DEBUG TRAIN Batch 3/500 loss 2.509616 acc 0.203597 lr 0.00002000 grad_norm 3.732344 rank 0
+2026-06-22 10:33:23,729 DEBUG TRAIN Batch 3/600 loss 2.672930 acc 0.159571 lr 0.00002000 grad_norm 7.734210 rank 0
+2026-06-22 10:33:40,061 DEBUG TRAIN Batch 3/700 loss 2.542941 acc 0.158140 lr 0.00002000 grad_norm 4.080491 rank 0
+2026-06-22 10:33:55,135 DEBUG TRAIN Batch 3/800 loss 2.147767 acc 0.199324 lr 0.00002000 grad_norm 7.433184 rank 0
+2026-06-22 10:34:07,763 INFO Epoch 3 Step 1758 on_batch_end True CV rank 0
+2026-06-22 10:34:29,695 DEBUG CV Batch 3/100 loss 4.936823 acc 0.160696  rank 0
+2026-06-22 10:34:36,513 INFO Epoch 3 Step 1758 CV info lr 2e-05 0 rank loss 5.002121137804678 acc 0.16950057476696348
+2026-06-22 10:34:39,099 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_3_whole.pt
+2026-06-22 10:34:39,116 INFO Epoch 4 TRAIN info lr 2e-05 rank 0
+2026-06-22 10:34:39,116 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 10:35:10,723 DEBUG TRAIN Batch 4/100 loss 2.509370 acc 0.183553 lr 0.00002000 grad_norm 3.876596 rank 0
+2026-06-22 10:35:26,359 DEBUG TRAIN Batch 4/200 loss 2.275479 acc 0.234118 lr 0.00002000 grad_norm 4.700432 rank 0
+2026-06-22 10:35:42,902 DEBUG TRAIN Batch 4/300 loss 2.504734 acc 0.168727 lr 0.00002000 grad_norm 4.715335 rank 0
+2026-06-22 10:35:58,870 DEBUG TRAIN Batch 4/400 loss 2.347883 acc 0.196713 lr 0.00002000 grad_norm 6.321892 rank 0
+2026-06-22 10:36:14,540 DEBUG TRAIN Batch 4/500 loss 2.489389 acc 0.163741 lr 0.00002000 grad_norm 4.463310 rank 0
+2026-06-22 10:36:29,604 DEBUG TRAIN Batch 4/600 loss 2.321761 acc 0.209205 lr 0.00002000 grad_norm 4.259207 rank 0
+2026-06-22 10:36:45,803 DEBUG TRAIN Batch 4/700 loss 2.338919 acc 0.189394 lr 0.00002000 grad_norm 4.860947 rank 0
+2026-06-22 10:37:00,564 DEBUG TRAIN Batch 4/800 loss 2.398617 acc 0.188102 lr 0.00002000 grad_norm 4.868934 rank 0
+2026-06-22 10:37:12,180 INFO Epoch 4 Step 2197 on_batch_end True CV rank 0
+2026-06-22 10:37:34,023 DEBUG CV Batch 4/100 loss 4.813456 acc 0.160397  rank 0
+2026-06-22 10:37:40,790 INFO Epoch 4 Step 2197 CV info lr 2e-05 0 rank loss 4.873763738560076 acc 0.1721482773674052
+2026-06-22 10:37:43,456 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_4_whole.pt
+2026-06-22 10:37:43,475 INFO Epoch 5 TRAIN info lr 2e-05 rank 0
+2026-06-22 10:37:43,475 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 10:38:15,210 DEBUG TRAIN Batch 5/100 loss 2.444123 acc 0.168383 lr 0.00002000 grad_norm 4.670598 rank 0
+2026-06-22 10:38:30,247 DEBUG TRAIN Batch 5/200 loss 2.301997 acc 0.169473 lr 0.00002000 grad_norm 5.271353 rank 0
+2026-06-22 10:38:46,680 DEBUG TRAIN Batch 5/300 loss 2.475653 acc 0.158386 lr 0.00002000 grad_norm 5.015532 rank 0
+2026-06-22 10:39:01,940 DEBUG TRAIN Batch 5/400 loss 2.298273 acc 0.173659 lr 0.00002000 grad_norm 5.567555 rank 0
+2026-06-22 10:39:17,773 DEBUG TRAIN Batch 5/500 loss 2.492234 acc 0.154241 lr 0.00002000 grad_norm 4.591699 rank 0
+2026-06-22 10:39:33,786 DEBUG TRAIN Batch 5/600 loss 2.257818 acc 0.201936 lr 0.00002000 grad_norm 6.233368 rank 0
+2026-06-22 10:39:49,694 DEBUG TRAIN Batch 5/700 loss 2.472717 acc 0.172252 lr 0.00002000 grad_norm 4.891475 rank 0
+2026-06-22 10:40:04,823 DEBUG TRAIN Batch 5/800 loss 2.334073 acc 0.199864 lr 0.00002000 grad_norm 5.897596 rank 0
+2026-06-22 10:40:16,893 INFO Epoch 5 Step 2636 on_batch_end True CV rank 0
+2026-06-22 10:40:38,489 DEBUG CV Batch 5/100 loss 4.724220 acc 0.165870  rank 0
+2026-06-22 10:40:45,297 INFO Epoch 5 Step 2636 CV info lr 2e-05 0 rank loss 4.794085094741747 acc 0.17524630421412593
+2026-06-22 10:40:47,802 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_5_whole.pt
+2026-06-22 10:40:47,816 INFO Epoch 6 TRAIN info lr 2e-05 rank 0
+2026-06-22 10:40:47,816 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 10:41:20,032 DEBUG TRAIN Batch 6/100 loss 2.398560 acc 0.164531 lr 0.00002000 grad_norm 5.013732 rank 0
+2026-06-22 10:41:35,365 DEBUG TRAIN Batch 6/200 loss 2.190956 acc 0.219409 lr 0.00002000 grad_norm 6.027737 rank 0
+2026-06-22 10:41:51,308 DEBUG TRAIN Batch 6/300 loss 2.356631 acc 0.182035 lr 0.00002000 grad_norm 5.114651 rank 0
+2026-06-22 10:42:06,668 DEBUG TRAIN Batch 6/400 loss 2.384106 acc 0.189236 lr 0.00002000 grad_norm 6.667974 rank 0
+2026-06-22 10:42:22,624 DEBUG TRAIN Batch 6/500 loss 2.190743 acc 0.227042 lr 0.00002000 grad_norm 4.753428 rank 0
+2026-06-22 10:42:37,944 DEBUG TRAIN Batch 6/600 loss 2.351420 acc 0.196200 lr 0.00002000 grad_norm 6.460270 rank 0
+2026-06-22 10:42:53,624 DEBUG TRAIN Batch 6/700 loss 2.404933 acc 0.171300 lr 0.00002000 grad_norm 4.254011 rank 0
+2026-06-22 10:43:08,739 DEBUG TRAIN Batch 6/800 loss 2.361452 acc 0.194259 lr 0.00002000 grad_norm 4.929478 rank 0
+2026-06-22 10:43:20,932 INFO Epoch 6 Step 3075 on_batch_end True CV rank 0
+2026-06-22 10:43:41,909 DEBUG CV Batch 6/100 loss 4.753543 acc 0.147868  rank 0
+2026-06-22 10:43:48,667 INFO Epoch 6 Step 3075 CV info lr 2e-05 0 rank loss 4.734556668946723 acc 0.17769256174689582
+2026-06-22 10:43:51,215 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_6_whole.pt
+2026-06-22 10:43:51,234 INFO Epoch 7 TRAIN info lr 2e-05 rank 0
+2026-06-22 10:43:51,234 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 10:44:22,717 DEBUG TRAIN Batch 7/100 loss 2.373515 acc 0.188867 lr 0.00002000 grad_norm 5.315059 rank 0
+2026-06-22 10:44:37,980 DEBUG TRAIN Batch 7/200 loss 2.195255 acc 0.203764 lr 0.00002000 grad_norm 7.403512 rank 0
+2026-06-22 10:44:53,997 DEBUG TRAIN Batch 7/300 loss 2.465918 acc 0.182324 lr 0.00002000 grad_norm 4.066707 rank 0
+2026-06-22 10:45:09,695 DEBUG TRAIN Batch 7/400 loss 2.415964 acc 0.163304 lr 0.00002000 grad_norm 7.197689 rank 0
+2026-06-22 10:45:25,547 DEBUG TRAIN Batch 7/500 loss 2.388874 acc 0.167602 lr 0.00002000 grad_norm 4.131927 rank 0
+2026-06-22 10:45:40,816 DEBUG TRAIN Batch 7/600 loss 2.315856 acc 0.205922 lr 0.00002000 grad_norm 6.146484 rank 0
+2026-06-22 10:45:56,905 DEBUG TRAIN Batch 7/700 loss 2.503432 acc 0.163796 lr 0.00002000 grad_norm 4.864428 rank 0
+2026-06-22 10:46:12,157 DEBUG TRAIN Batch 7/800 loss 2.362329 acc 0.181727 lr 0.00002000 grad_norm 4.167970 rank 0
+2026-06-22 10:46:24,471 INFO Epoch 7 Step 3515 on_batch_end True CV rank 0
+2026-06-22 10:46:45,801 DEBUG CV Batch 7/100 loss 4.677920 acc 0.165238  rank 0
+2026-06-22 10:46:52,600 INFO Epoch 7 Step 3515 CV info lr 2e-05 0 rank loss 4.705786821388063 acc 0.18063795931261628
+2026-06-22 10:46:55,227 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_7_whole.pt
+2026-06-22 10:46:55,246 INFO Epoch 8 TRAIN info lr 2e-05 rank 0
+2026-06-22 10:46:55,246 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 10:47:26,646 DEBUG TRAIN Batch 8/100 loss 2.308825 acc 0.184941 lr 0.00002000 grad_norm 4.329260 rank 0
+2026-06-22 10:47:41,887 DEBUG TRAIN Batch 8/200 loss 2.258896 acc 0.193220 lr 0.00002000 grad_norm 6.239968 rank 0
+2026-06-22 10:47:57,823 DEBUG TRAIN Batch 8/300 loss 2.389266 acc 0.161507 lr 0.00002000 grad_norm 5.372006 rank 0
+2026-06-22 10:48:13,292 DEBUG TRAIN Batch 8/400 loss 2.176317 acc 0.212057 lr 0.00002000 grad_norm 5.692794 rank 0
+2026-06-22 10:48:29,068 DEBUG TRAIN Batch 8/500 loss 2.418011 acc 0.173511 lr 0.00002000 grad_norm 6.181097 rank 0
+2026-06-22 10:48:44,768 DEBUG TRAIN Batch 8/600 loss 2.362616 acc 0.191619 lr 0.00002000 grad_norm 4.952571 rank 0
+2026-06-22 10:49:01,198 DEBUG TRAIN Batch 8/700 loss 2.386176 acc 0.153403 lr 0.00002000 grad_norm 7.348651 rank 0
+2026-06-22 10:49:16,462 DEBUG TRAIN Batch 8/800 loss 2.287064 acc 0.180156 lr 0.00002000 grad_norm 6.301200 rank 0
+2026-06-22 10:49:28,652 INFO Epoch 8 Step 3954 on_batch_end True CV rank 0
+2026-06-22 10:49:49,982 DEBUG CV Batch 8/100 loss 4.630808 acc 0.160300  rank 0
+2026-06-22 10:49:56,747 INFO Epoch 8 Step 3954 CV info lr 2e-05 0 rank loss 4.638649225068026 acc 0.1813161495645173
+2026-06-22 10:49:59,412 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_8_whole.pt
+2026-06-22 10:49:59,433 INFO Epoch 9 TRAIN info lr 2e-05 rank 0
+2026-06-22 10:49:59,433 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 10:50:31,527 DEBUG TRAIN Batch 9/100 loss 2.372218 acc 0.182228 lr 0.00002000 grad_norm 5.220724 rank 0
+2026-06-22 10:50:46,907 DEBUG TRAIN Batch 9/200 loss 2.166523 acc 0.180322 lr 0.00002000 grad_norm 6.417961 rank 0
+2026-06-22 10:51:03,215 DEBUG TRAIN Batch 9/300 loss 2.321492 acc 0.194112 lr 0.00002000 grad_norm 5.067299 rank 0
+2026-06-22 10:51:18,927 DEBUG TRAIN Batch 9/400 loss 2.272084 acc 0.169956 lr 0.00002000 grad_norm 6.761116 rank 0
+2026-06-22 10:51:35,210 DEBUG TRAIN Batch 9/500 loss 2.344226 acc 0.186031 lr 0.00002000 grad_norm 5.210454 rank 0
+2026-06-22 10:51:51,747 DEBUG TRAIN Batch 9/600 loss 2.205454 acc 0.216410 lr 0.00002000 grad_norm 6.401192 rank 0
+2026-06-22 10:52:07,953 DEBUG TRAIN Batch 9/700 loss 2.352183 acc 0.172993 lr 0.00002000 grad_norm 6.328165 rank 0
+2026-06-22 10:52:24,136 DEBUG TRAIN Batch 9/800 loss 2.249421 acc 0.209240 lr 0.00002000 grad_norm 5.088517 rank 0
+2026-06-22 10:52:37,221 INFO Epoch 9 Step 4392 on_batch_end True CV rank 0
+2026-06-22 10:52:59,952 DEBUG CV Batch 9/100 loss 4.547015 acc 0.170423  rank 0
+2026-06-22 10:53:06,931 INFO Epoch 9 Step 4392 CV info lr 2e-05 0 rank loss 4.607451905556419 acc 0.1842310739790692
+2026-06-22 10:53:09,458 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_9_whole.pt
+2026-06-22 10:53:09,481 INFO Epoch 10 TRAIN info lr 2e-05 rank 0
+2026-06-22 10:53:09,481 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 10:53:42,827 DEBUG TRAIN Batch 10/100 loss 2.150793 acc 0.230743 lr 0.00002000 grad_norm 5.883873 rank 0
+2026-06-22 10:53:59,598 DEBUG TRAIN Batch 10/200 loss 2.090407 acc 0.233398 lr 0.00002000 grad_norm 5.704932 rank 0
+2026-06-22 10:54:15,828 DEBUG TRAIN Batch 10/300 loss 2.195171 acc 0.217641 lr 0.00002000 grad_norm 7.597449 rank 0
+2026-06-22 10:54:31,619 DEBUG TRAIN Batch 10/400 loss 2.245662 acc 0.185847 lr 0.00002000 grad_norm 5.371831 rank 0
+2026-06-22 10:54:47,971 DEBUG TRAIN Batch 10/500 loss 2.216157 acc 0.195057 lr 0.00002000 grad_norm 4.829719 rank 0
+2026-06-22 10:55:03,707 DEBUG TRAIN Batch 10/600 loss 2.152702 acc 0.228700 lr 0.00002000 grad_norm 6.408278 rank 0
+2026-06-22 10:55:19,824 DEBUG TRAIN Batch 10/700 loss 2.204762 acc 0.185539 lr 0.00002000 grad_norm 5.144555 rank 0
+2026-06-22 10:55:35,029 DEBUG TRAIN Batch 10/800 loss 2.387530 acc 0.174003 lr 0.00002000 grad_norm 5.571617 rank 0
+2026-06-22 10:55:46,945 INFO Epoch 10 Step 4830 on_batch_end True CV rank 0
+2026-06-22 10:56:08,693 DEBUG CV Batch 10/100 loss 4.538958 acc 0.167464  rank 0
+2026-06-22 10:56:15,521 INFO Epoch 10 Step 4830 CV info lr 2e-05 0 rank loss 4.577160727744009 acc 0.1851964298145277
+2026-06-22 10:56:18,261 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_10_whole.pt
+2026-06-22 10:56:18,276 INFO Epoch 11 TRAIN info lr 2e-05 rank 0
+2026-06-22 10:56:18,276 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 10:56:50,999 DEBUG TRAIN Batch 11/100 loss 2.310748 acc 0.180421 lr 0.00002000 grad_norm 6.300732 rank 0
+2026-06-22 10:57:06,998 DEBUG TRAIN Batch 11/200 loss 2.073952 acc 0.250261 lr 0.00002000 grad_norm 6.085092 rank 0
+2026-06-22 10:57:24,018 DEBUG TRAIN Batch 11/300 loss 2.298742 acc 0.157239 lr 0.00002000 grad_norm 5.766063 rank 0
+2026-06-22 10:57:39,706 DEBUG TRAIN Batch 11/400 loss 2.252939 acc 0.176411 lr 0.00002000 grad_norm 5.704199 rank 0
+2026-06-22 10:57:55,856 DEBUG TRAIN Batch 11/500 loss 2.303985 acc 0.175910 lr 0.00002000 grad_norm 5.494202 rank 0
+2026-06-22 10:58:11,315 DEBUG TRAIN Batch 11/600 loss 2.193584 acc 0.219788 lr 0.00002000 grad_norm 6.780794 rank 0
+2026-06-22 10:58:27,332 DEBUG TRAIN Batch 11/700 loss 2.317318 acc 0.162512 lr 0.00002000 grad_norm 5.835241 rank 0
+2026-06-22 10:58:43,029 DEBUG TRAIN Batch 11/800 loss 2.261609 acc 0.209597 lr 0.00002000 grad_norm 5.890564 rank 0
+2026-06-22 10:58:55,553 INFO Epoch 11 Step 5269 on_batch_end True CV rank 0
+2026-06-22 10:59:17,157 DEBUG CV Batch 11/100 loss 4.481179 acc 0.166894  rank 0
+2026-06-22 10:59:24,069 INFO Epoch 11 Step 5269 CV info lr 2e-05 0 rank loss 4.5573955794342424 acc 0.18518099542028932
+2026-06-22 10:59:28,023 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_11_whole.pt
+2026-06-22 10:59:28,044 INFO Epoch 12 TRAIN info lr 2e-05 rank 0
+2026-06-22 10:59:28,045 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 11:00:04,272 DEBUG TRAIN Batch 12/100 loss 2.232153 acc 0.177665 lr 0.00002000 grad_norm 5.783013 rank 0
+2026-06-22 11:00:20,125 DEBUG TRAIN Batch 12/200 loss 2.199947 acc 0.217575 lr 0.00002000 grad_norm 7.074800 rank 0
+2026-06-22 11:00:37,680 DEBUG TRAIN Batch 12/300 loss 2.239415 acc 0.184868 lr 0.00002000 grad_norm 5.439672 rank 0
+2026-06-22 11:00:52,858 DEBUG TRAIN Batch 12/400 loss 2.210972 acc 0.219753 lr 0.00002000 grad_norm 5.439672 rank 0
+2026-06-22 11:01:09,005 DEBUG TRAIN Batch 12/500 loss 2.216286 acc 0.186547 lr 0.00002000 grad_norm 4.675995 rank 0
+2026-06-22 11:01:24,805 DEBUG TRAIN Batch 12/600 loss 2.154638 acc 0.216132 lr 0.00002000 grad_norm 6.804325 rank 0
+2026-06-22 11:01:40,836 DEBUG TRAIN Batch 12/700 loss 2.324055 acc 0.171016 lr 0.00002000 grad_norm 5.504223 rank 0
+2026-06-22 11:01:56,305 DEBUG TRAIN Batch 12/800 loss 2.244862 acc 0.162144 lr 0.00002000 grad_norm 6.171541 rank 0
+2026-06-22 11:02:08,553 INFO Epoch 12 Step 5707 on_batch_end True CV rank 0
+2026-06-22 11:02:30,201 DEBUG CV Batch 12/100 loss 4.478679 acc 0.168093  rank 0
+2026-06-22 11:02:37,034 INFO Epoch 12 Step 5707 CV info lr 2e-05 0 rank loss 4.532443117694695 acc 0.18596429095006123
+2026-06-22 11:02:39,744 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_12_whole.pt
+2026-06-22 11:02:39,760 INFO Epoch 13 TRAIN info lr 2e-05 rank 0
+2026-06-22 11:02:39,760 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 11:03:11,708 DEBUG TRAIN Batch 13/100 loss 2.276711 acc 0.191030 lr 0.00002000 grad_norm 5.376326 rank 0
+2026-06-22 11:03:27,142 DEBUG TRAIN Batch 13/200 loss 2.171856 acc 0.187250 lr 0.00002000 grad_norm 7.161498 rank 0
+2026-06-22 11:03:43,239 DEBUG TRAIN Batch 13/300 loss 2.376283 acc 0.170512 lr 0.00002000 grad_norm 7.829340 rank 0
+2026-06-22 11:03:58,783 DEBUG TRAIN Batch 13/400 loss 2.189834 acc 0.173883 lr 0.00002000 grad_norm 7.604895 rank 0
+2026-06-22 11:04:14,940 DEBUG TRAIN Batch 13/500 loss 2.238725 acc 0.179069 lr 0.00002000 grad_norm 5.710563 rank 0
+2026-06-22 11:04:30,567 DEBUG TRAIN Batch 13/600 loss 2.252471 acc 0.202624 lr 0.00002000 grad_norm 6.546381 rank 0
+2026-06-22 11:04:46,625 DEBUG TRAIN Batch 13/700 loss 2.248514 acc 0.179783 lr 0.00002000 grad_norm 6.298265 rank 0
+2026-06-22 11:05:02,000 DEBUG TRAIN Batch 13/800 loss 2.301526 acc 0.204645 lr 0.00002000 grad_norm 5.336647 rank 0
+2026-06-22 11:05:14,843 INFO Epoch 13 Step 6147 on_batch_end True CV rank 0
+2026-06-22 11:05:36,539 DEBUG CV Batch 13/100 loss 4.433776 acc 0.169625  rank 0
+2026-06-22 11:05:43,274 INFO Epoch 13 Step 6147 CV info lr 2e-05 0 rank loss 4.50656553026007 acc 0.1882370429097855
+2026-06-22 11:05:45,746 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_13_whole.pt
+2026-06-22 11:05:45,759 INFO Epoch 14 TRAIN info lr 2e-05 rank 0
+2026-06-22 11:05:45,759 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 11:06:18,530 DEBUG TRAIN Batch 14/100 loss 2.328104 acc 0.179294 lr 0.00002000 grad_norm 5.352384 rank 0
+2026-06-22 11:06:34,301 DEBUG TRAIN Batch 14/200 loss 2.096633 acc 0.204984 lr 0.00002000 grad_norm 7.469688 rank 0
+2026-06-22 11:06:50,668 DEBUG TRAIN Batch 14/300 loss 2.288157 acc 0.189766 lr 0.00002000 grad_norm 6.445428 rank 0
+2026-06-22 11:07:06,362 DEBUG TRAIN Batch 14/400 loss 2.142310 acc 0.183298 lr 0.00002000 grad_norm 6.499665 rank 0
+2026-06-22 11:07:22,402 DEBUG TRAIN Batch 14/500 loss 2.295910 acc 0.181009 lr 0.00002000 grad_norm 7.687247 rank 0
+2026-06-22 11:07:37,964 DEBUG TRAIN Batch 14/600 loss 2.229722 acc 0.183322 lr 0.00002000 grad_norm 8.924393 rank 0
+2026-06-22 11:07:53,988 DEBUG TRAIN Batch 14/700 loss 2.259322 acc 0.196317 lr 0.00002000 grad_norm 7.418067 rank 0
+2026-06-22 11:08:09,102 DEBUG TRAIN Batch 14/800 loss 2.295140 acc 0.186023 lr 0.00002000 grad_norm 6.039699 rank 0
+2026-06-22 11:08:21,350 INFO Epoch 14 Step 6587 on_batch_end True CV rank 0
+2026-06-22 11:08:42,947 DEBUG CV Batch 14/100 loss 4.417278 acc 0.175103  rank 0
+2026-06-22 11:08:49,830 INFO Epoch 14 Step 6587 CV info lr 2e-05 0 rank loss 4.484715003259375 acc 0.1867021839721363
+2026-06-22 11:08:52,585 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_14_whole.pt
+2026-06-22 11:08:52,598 INFO Epoch 15 TRAIN info lr 2e-05 rank 0
+2026-06-22 11:08:52,598 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 11:09:25,858 DEBUG TRAIN Batch 15/100 loss 2.325757 acc 0.191687 lr 0.00002000 grad_norm 6.829740 rank 0
+2026-06-22 11:09:41,254 DEBUG TRAIN Batch 15/200 loss 2.277347 acc 0.199591 lr 0.00002000 grad_norm 6.735086 rank 0
+2026-06-22 11:09:57,229 DEBUG TRAIN Batch 15/300 loss 2.256474 acc 0.188725 lr 0.00002000 grad_norm 9.056274 rank 0
+2026-06-22 11:10:12,899 DEBUG TRAIN Batch 15/400 loss 2.240000 acc 0.181122 lr 0.00002000 grad_norm 5.398628 rank 0
+2026-06-22 11:10:28,850 DEBUG TRAIN Batch 15/500 loss 2.245632 acc 0.184724 lr 0.00002000 grad_norm 5.721195 rank 0
+2026-06-22 11:10:44,262 DEBUG TRAIN Batch 15/600 loss 2.115503 acc 0.185828 lr 0.00002000 grad_norm 6.769650 rank 0
+2026-06-22 11:11:00,150 DEBUG TRAIN Batch 15/700 loss 2.266031 acc 0.180752 lr 0.00002000 grad_norm 5.807194 rank 0
+2026-06-22 11:11:15,383 DEBUG TRAIN Batch 15/800 loss 2.133350 acc 0.225634 lr 0.00002000 grad_norm 7.024615 rank 0
+2026-06-22 11:11:27,385 INFO Epoch 15 Step 7025 on_batch_end True CV rank 0
+2026-06-22 11:11:49,674 DEBUG CV Batch 15/100 loss 4.429742 acc 0.170532  rank 0
+2026-06-22 11:11:56,571 INFO Epoch 15 Step 7025 CV info lr 2e-05 0 rank loss 4.460956969848868 acc 0.1894473217229466
+2026-06-22 11:11:59,537 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_15_whole.pt
+2026-06-22 11:11:59,557 INFO Epoch 16 TRAIN info lr 2e-05 rank 0
+2026-06-22 11:11:59,557 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 11:12:32,355 DEBUG TRAIN Batch 16/100 loss 2.216387 acc 0.179050 lr 0.00002000 grad_norm 4.891221 rank 0
+2026-06-22 11:12:47,728 DEBUG TRAIN Batch 16/200 loss 2.264924 acc 0.197080 lr 0.00002000 grad_norm 7.085850 rank 0
+2026-06-22 11:13:04,005 DEBUG TRAIN Batch 16/300 loss 2.243921 acc 0.159556 lr 0.00002000 grad_norm 5.860244 rank 0
+2026-06-22 11:13:19,640 DEBUG TRAIN Batch 16/400 loss 2.190855 acc 0.198785 lr 0.00002000 grad_norm 5.713941 rank 0
+2026-06-22 11:13:35,708 DEBUG TRAIN Batch 16/500 loss 2.253584 acc 0.178536 lr 0.00002000 grad_norm 6.239980 rank 0
+2026-06-22 11:13:50,986 DEBUG TRAIN Batch 16/600 loss 2.258562 acc 0.167691 lr 0.00002000 grad_norm 6.487605 rank 0
+2026-06-22 11:14:06,318 DEBUG TRAIN Batch 16/700 loss 2.191809 acc 0.180862 lr 0.00002000 grad_norm 6.784116 rank 0
+2026-06-22 11:14:21,459 DEBUG TRAIN Batch 16/800 loss 2.206268 acc 0.175169 lr 0.00002000 grad_norm 6.152092 rank 0
+2026-06-22 11:14:33,693 INFO Epoch 16 Step 7466 on_batch_end True CV rank 0
+2026-06-22 11:14:54,814 DEBUG CV Batch 16/100 loss 4.386703 acc 0.175307  rank 0
+2026-06-22 11:15:01,584 INFO Epoch 16 Step 7466 CV info lr 2e-05 0 rank loss 4.462019195743635 acc 0.18817606792166955
+2026-06-22 11:15:04,045 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_16_whole.pt
+2026-06-22 11:15:04,059 INFO Epoch 17 TRAIN info lr 2e-05 rank 0
+2026-06-22 11:15:04,059 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 11:15:35,340 DEBUG TRAIN Batch 17/100 loss 2.252431 acc 0.194201 lr 0.00002000 grad_norm 6.292840 rank 0
+2026-06-22 11:15:50,318 DEBUG TRAIN Batch 17/200 loss 2.247596 acc 0.201007 lr 0.00002000 grad_norm 5.794420 rank 0
+2026-06-22 11:16:06,056 DEBUG TRAIN Batch 17/300 loss 2.203052 acc 0.180911 lr 0.00002000 grad_norm 5.213358 rank 0
+2026-06-22 11:16:20,998 DEBUG TRAIN Batch 17/400 loss 1.786767 acc 0.308733 lr 0.00002000 grad_norm 8.813140 rank 0
+2026-06-22 11:16:36,666 DEBUG TRAIN Batch 17/500 loss 2.283403 acc 0.185446 lr 0.00002000 grad_norm 6.822818 rank 0
+2026-06-22 11:16:52,494 DEBUG TRAIN Batch 17/600 loss 1.895186 acc 0.220083 lr 0.00002000 grad_norm 7.200920 rank 0
+2026-06-22 11:17:09,611 DEBUG TRAIN Batch 17/700 loss 2.252197 acc 0.188935 lr 0.00002000 grad_norm 6.132783 rank 0
+2026-06-22 11:17:25,344 DEBUG TRAIN Batch 17/800 loss 2.186418 acc 0.198832 lr 0.00002000 grad_norm 9.073371 rank 0
+2026-06-22 11:17:37,440 INFO Epoch 17 Step 7905 on_batch_end True CV rank 0
+2026-06-22 11:17:58,963 DEBUG CV Batch 17/100 loss 4.346474 acc 0.177151  rank 0
+2026-06-22 11:18:05,771 INFO Epoch 17 Step 7905 CV info lr 2e-05 0 rank loss 4.434871055164924 acc 0.19010857257376365
+2026-06-22 11:18:08,403 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_17_whole.pt
+2026-06-22 11:18:08,418 INFO Epoch 18 TRAIN info lr 2e-05 rank 0
+2026-06-22 11:18:08,418 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 11:18:40,378 DEBUG TRAIN Batch 18/100 loss 2.183815 acc 0.171707 lr 0.00002000 grad_norm 6.526889 rank 0
+2026-06-22 11:18:55,690 DEBUG TRAIN Batch 18/200 loss 1.933863 acc 0.241176 lr 0.00002000 grad_norm 5.516598 rank 0
+2026-06-22 11:19:11,672 DEBUG TRAIN Batch 18/300 loss 2.293681 acc 0.160040 lr 0.00002000 grad_norm 7.489027 rank 0
+2026-06-22 11:19:27,141 DEBUG TRAIN Batch 18/400 loss 2.029294 acc 0.224296 lr 0.00002000 grad_norm 4.993122 rank 0
+2026-06-22 11:19:42,932 DEBUG TRAIN Batch 18/500 loss 2.184834 acc 0.179012 lr 0.00002000 grad_norm 6.651139 rank 0
+2026-06-22 11:19:58,750 DEBUG TRAIN Batch 18/600 loss 2.220817 acc 0.205042 lr 0.00002000 grad_norm 6.095787 rank 0
+2026-06-22 11:20:14,890 DEBUG TRAIN Batch 18/700 loss 2.338354 acc 0.164771 lr 0.00002000 grad_norm 5.599154 rank 0
+2026-06-22 11:20:30,139 DEBUG TRAIN Batch 18/800 loss 2.000403 acc 0.225501 lr 0.00002000 grad_norm 5.468475 rank 0
+2026-06-22 11:20:42,430 INFO Epoch 18 Step 8343 on_batch_end True CV rank 0
+2026-06-22 11:21:04,483 DEBUG CV Batch 18/100 loss 4.406482 acc 0.165981  rank 0
+2026-06-22 11:21:11,261 INFO Epoch 18 Step 8343 CV info lr 2e-05 0 rank loss 4.422429102976449 acc 0.18957961777992108
+2026-06-22 11:21:13,868 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_18_whole.pt
+2026-06-22 11:21:13,882 INFO Epoch 19 TRAIN info lr 2e-05 rank 0
+2026-06-22 11:21:13,882 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 11:21:46,005 DEBUG TRAIN Batch 19/100 loss 2.257019 acc 0.195005 lr 0.00002000 grad_norm 4.981162 rank 0
+2026-06-22 11:22:01,342 DEBUG TRAIN Batch 19/200 loss 1.969511 acc 0.219486 lr 0.00002000 grad_norm 8.145281 rank 0
+2026-06-22 11:22:17,444 DEBUG TRAIN Batch 19/300 loss 2.208481 acc 0.192079 lr 0.00002000 grad_norm 5.622695 rank 0
+2026-06-22 11:22:32,910 DEBUG TRAIN Batch 19/400 loss 2.189318 acc 0.182861 lr 0.00002000 grad_norm 5.902693 rank 0
+2026-06-22 11:22:49,093 DEBUG TRAIN Batch 19/500 loss 2.294495 acc 0.166153 lr 0.00002000 grad_norm 6.838209 rank 0
+2026-06-22 11:23:04,992 DEBUG TRAIN Batch 19/600 loss 2.343846 acc 0.182851 lr 0.00002000 grad_norm 6.446738 rank 0
+2026-06-22 11:23:20,760 DEBUG TRAIN Batch 19/700 loss 2.199772 acc 0.187312 lr 0.00002000 grad_norm 6.258907 rank 0
+2026-06-22 11:23:36,606 DEBUG TRAIN Batch 19/800 loss 2.208532 acc 0.166271 lr 0.00002000 grad_norm 7.681102 rank 0
+2026-06-22 11:23:49,548 INFO Epoch 19 Step 8782 on_batch_end True CV rank 0
+2026-06-22 11:24:11,620 DEBUG CV Batch 19/100 loss 4.417159 acc 0.169294  rank 0
+2026-06-22 11:24:18,466 INFO Epoch 19 Step 8782 CV info lr 2e-05 0 rank loss 4.425624354713771 acc 0.1887837897840084
+2026-06-22 11:24:21,075 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_19_whole.pt
+2026-06-22 11:24:21,090 INFO Epoch 20 TRAIN info lr 2e-05 rank 0
+2026-06-22 11:24:21,090 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 11:24:52,441 DEBUG TRAIN Batch 20/100 loss 2.087922 acc 0.225581 lr 0.00002000 grad_norm 5.365265 rank 0
+2026-06-22 11:25:07,529 DEBUG TRAIN Batch 20/200 loss 2.103930 acc 0.185146 lr 0.00002000 grad_norm 8.515640 rank 0
+2026-06-22 11:25:23,367 DEBUG TRAIN Batch 20/300 loss 2.129240 acc 0.200997 lr 0.00002000 grad_norm 6.922911 rank 0
+2026-06-22 11:25:38,404 DEBUG TRAIN Batch 20/400 loss 2.167502 acc 0.178559 lr 0.00002000 grad_norm 7.989630 rank 0
+2026-06-22 11:25:54,400 DEBUG TRAIN Batch 20/500 loss 2.200361 acc 0.206989 lr 0.00002000 grad_norm 7.207742 rank 0
+2026-06-22 11:26:09,599 DEBUG TRAIN Batch 20/600 loss 2.154725 acc 0.199525 lr 0.00002000 grad_norm 5.928223 rank 0
+2026-06-22 11:26:25,189 DEBUG TRAIN Batch 20/700 loss 2.202535 acc 0.182545 lr 0.00002000 grad_norm 6.396655 rank 0
+2026-06-22 11:26:40,393 DEBUG TRAIN Batch 20/800 loss 2.076312 acc 0.235337 lr 0.00002000 grad_norm 5.828527 rank 0
+2026-06-22 11:26:52,371 INFO Epoch 20 Step 9221 on_batch_end True CV rank 0
+2026-06-22 11:27:13,662 DEBUG CV Batch 20/100 loss 4.307742 acc 0.187755  rank 0
+2026-06-22 11:27:20,442 INFO Epoch 20 Step 9221 CV info lr 2e-05 0 rank loss 4.389832476273972 acc 0.1931227178727629
+2026-06-22 11:27:23,016 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_20_whole.pt
+2026-06-22 11:27:23,032 INFO Epoch 21 TRAIN info lr 2e-05 rank 0
+2026-06-22 11:27:23,032 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 11:27:55,310 DEBUG TRAIN Batch 21/100 loss 2.082268 acc 0.208478 lr 0.00002000 grad_norm 5.542663 rank 0
+2026-06-22 11:28:10,772 DEBUG TRAIN Batch 21/200 loss 2.116497 acc 0.221530 lr 0.00002000 grad_norm 10.863251 rank 0
+2026-06-22 11:28:26,811 DEBUG TRAIN Batch 21/300 loss 2.177383 acc 0.179185 lr 0.00002000 grad_norm 5.354566 rank 0
+2026-06-22 11:28:42,171 DEBUG TRAIN Batch 21/400 loss 2.134697 acc 0.210980 lr 0.00002000 grad_norm 6.244832 rank 0
+2026-06-22 11:28:58,166 DEBUG TRAIN Batch 21/500 loss 2.170825 acc 0.179294 lr 0.00002000 grad_norm 5.097236 rank 0
+2026-06-22 11:29:14,031 DEBUG TRAIN Batch 21/600 loss 2.227179 acc 0.174948 lr 0.00002000 grad_norm 7.438617 rank 0
+2026-06-22 11:29:29,884 DEBUG TRAIN Batch 21/700 loss 2.104365 acc 0.238324 lr 0.00002000 grad_norm 6.349287 rank 0
+2026-06-22 11:29:45,044 DEBUG TRAIN Batch 21/800 loss 2.203658 acc 0.178366 lr 0.00002000 grad_norm 6.060727 rank 0
+2026-06-22 11:29:57,972 INFO Epoch 21 Step 9660 on_batch_end True CV rank 0
+2026-06-22 11:30:19,627 DEBUG CV Batch 21/100 loss 4.313143 acc 0.184453  rank 0
+2026-06-22 11:30:26,438 INFO Epoch 21 Step 9660 CV info lr 2e-05 0 rank loss 4.376410880676505 acc 0.1945305217620956
+2026-06-22 11:30:29,010 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_21_whole.pt
+2026-06-22 11:30:29,022 INFO Epoch 22 TRAIN info lr 2e-05 rank 0
+2026-06-22 11:30:29,022 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 11:31:00,607 DEBUG TRAIN Batch 22/100 loss 2.233839 acc 0.192869 lr 0.00002000 grad_norm 5.797799 rank 0
+2026-06-22 11:31:15,970 DEBUG TRAIN Batch 22/200 loss 2.106085 acc 0.196406 lr 0.00002000 grad_norm 8.758661 rank 0
+2026-06-22 11:31:32,048 DEBUG TRAIN Batch 22/300 loss 2.206214 acc 0.183499 lr 0.00002000 grad_norm 6.013445 rank 0
+2026-06-22 11:31:47,323 DEBUG TRAIN Batch 22/400 loss 2.239394 acc 0.203222 lr 0.00002000 grad_norm 9.114375 rank 0
+2026-06-22 11:32:03,352 DEBUG TRAIN Batch 22/500 loss 2.197610 acc 0.192190 lr 0.00002000 grad_norm 6.099226 rank 0
+2026-06-22 11:32:19,342 DEBUG TRAIN Batch 22/600 loss 2.233214 acc 0.190856 lr 0.00002000 grad_norm 6.124203 rank 0
+2026-06-22 11:32:35,100 DEBUG TRAIN Batch 22/700 loss 2.262499 acc 0.174438 lr 0.00002000 grad_norm 7.564419 rank 0
+2026-06-22 11:32:50,306 DEBUG TRAIN Batch 22/800 loss 2.172461 acc 0.185308 lr 0.00002000 grad_norm 8.860559 rank 0
+2026-06-22 11:33:02,741 INFO Epoch 22 Step 10099 on_batch_end True CV rank 0
+2026-06-22 11:33:24,553 DEBUG CV Batch 22/100 loss 4.309868 acc 0.176973  rank 0
+2026-06-22 11:33:31,342 INFO Epoch 22 Step 10099 CV info lr 2e-05 0 rank loss 4.357811362469564 acc 0.19384363230516097
+2026-06-22 11:33:33,899 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_22_whole.pt
+2026-06-22 11:33:33,921 INFO Epoch 23 TRAIN info lr 2e-05 rank 0
+2026-06-22 11:33:33,921 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 11:34:06,691 DEBUG TRAIN Batch 23/100 loss 2.127258 acc 0.183432 lr 0.00002000 grad_norm 6.579232 rank 0
+2026-06-22 11:34:21,973 DEBUG TRAIN Batch 23/200 loss 2.003005 acc 0.197900 lr 0.00002000 grad_norm 8.316535 rank 0
+2026-06-22 11:34:37,948 DEBUG TRAIN Batch 23/300 loss 2.233911 acc 0.183816 lr 0.00002000 grad_norm 5.347865 rank 0
+2026-06-22 11:34:53,363 DEBUG TRAIN Batch 23/400 loss 2.254586 acc 0.195332 lr 0.00002000 grad_norm 7.538421 rank 0
+2026-06-22 11:35:09,385 DEBUG TRAIN Batch 23/500 loss 2.204742 acc 0.193925 lr 0.00002000 grad_norm 5.944406 rank 0
+2026-06-22 11:35:25,045 DEBUG TRAIN Batch 23/600 loss 2.185665 acc 0.195266 lr 0.00002000 grad_norm 7.187082 rank 0
+2026-06-22 11:35:41,745 DEBUG TRAIN Batch 23/700 loss 2.212519 acc 0.182290 lr 0.00002000 grad_norm 5.594985 rank 0
+2026-06-22 11:35:56,945 DEBUG TRAIN Batch 23/800 loss 2.078548 acc 0.199931 lr 0.00002000 grad_norm 7.393364 rank 0
+2026-06-22 11:36:08,509 INFO Epoch 23 Step 10537 on_batch_end True CV rank 0
+2026-06-22 11:36:29,965 DEBUG CV Batch 23/100 loss 4.275557 acc 0.185451  rank 0
+2026-06-22 11:36:36,792 INFO Epoch 23 Step 10537 CV info lr 2e-05 0 rank loss 4.350298013339858 acc 0.1937497660194208
+2026-06-22 11:36:39,501 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_23_whole.pt
+2026-06-22 11:36:39,517 INFO Epoch 24 TRAIN info lr 2e-05 rank 0
+2026-06-22 11:36:39,517 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 11:37:10,972 DEBUG TRAIN Batch 24/100 loss 2.174004 acc 0.167590 lr 0.00002000 grad_norm 7.550120 rank 0
+2026-06-22 11:37:26,259 DEBUG TRAIN Batch 24/200 loss 2.109922 acc 0.209954 lr 0.00002000 grad_norm 6.583283 rank 0
+2026-06-22 11:37:42,139 DEBUG TRAIN Batch 24/300 loss 2.031669 acc 0.226025 lr 0.00002000 grad_norm 5.879957 rank 0
+2026-06-22 11:37:57,532 DEBUG TRAIN Batch 24/400 loss 2.150290 acc 0.207679 lr 0.00002000 grad_norm 7.762652 rank 0
+2026-06-22 11:38:13,620 DEBUG TRAIN Batch 24/500 loss 2.116757 acc 0.215706 lr 0.00002000 grad_norm 7.634799 rank 0
+2026-06-22 11:38:29,353 DEBUG TRAIN Batch 24/600 loss 2.139282 acc 0.200408 lr 0.00002000 grad_norm 6.872180 rank 0
+2026-06-22 11:38:45,464 DEBUG TRAIN Batch 24/700 loss 1.974135 acc 0.251929 lr 0.00002000 grad_norm 5.205149 rank 0
+2026-06-22 11:39:00,466 DEBUG TRAIN Batch 24/800 loss 2.022207 acc 0.233916 lr 0.00002000 grad_norm 7.125773 rank 0
+2026-06-22 11:39:12,814 INFO Epoch 24 Step 10976 on_batch_end True CV rank 0
+2026-06-22 11:39:33,820 DEBUG CV Batch 24/100 loss 4.288279 acc 0.178045  rank 0
+2026-06-22 11:39:40,574 INFO Epoch 24 Step 10976 CV info lr 2e-05 0 rank loss 4.357767464733925 acc 0.19279685838236696
+2026-06-22 11:39:43,202 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_24_whole.pt
+2026-06-22 11:39:43,217 INFO Epoch 25 TRAIN info lr 2e-05 rank 0
+2026-06-22 11:39:43,217 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 11:40:15,368 DEBUG TRAIN Batch 25/100 loss 2.280734 acc 0.184192 lr 0.00002000 grad_norm 5.405066 rank 0
+2026-06-22 11:40:30,354 DEBUG TRAIN Batch 25/200 loss 1.971260 acc 0.221020 lr 0.00002000 grad_norm 7.911705 rank 0
+2026-06-22 11:40:46,004 DEBUG TRAIN Batch 25/300 loss 2.036374 acc 0.238514 lr 0.00002000 grad_norm 4.957188 rank 0
+2026-06-22 11:41:01,045 DEBUG TRAIN Batch 25/400 loss 2.023929 acc 0.214038 lr 0.00002000 grad_norm 8.764748 rank 0
+2026-06-22 11:41:16,459 DEBUG TRAIN Batch 25/500 loss 2.062033 acc 0.241225 lr 0.00002000 grad_norm 5.596289 rank 0
+2026-06-22 11:41:32,015 DEBUG TRAIN Batch 25/600 loss 2.153908 acc 0.184969 lr 0.00002000 grad_norm 5.282481 rank 0
+2026-06-22 11:41:47,497 DEBUG TRAIN Batch 25/700 loss 1.990831 acc 0.251834 lr 0.00002000 grad_norm 6.211324 rank 0
+2026-06-22 11:42:02,468 DEBUG TRAIN Batch 25/800 loss 2.066508 acc 0.218696 lr 0.00002000 grad_norm 6.327340 rank 0
+2026-06-22 11:42:15,053 INFO Epoch 25 Step 11415 on_batch_end True CV rank 0
+2026-06-22 11:42:37,501 DEBUG CV Batch 25/100 loss 4.323516 acc 0.179863  rank 0
+2026-06-22 11:42:44,287 INFO Epoch 25 Step 11415 CV info lr 2e-05 0 rank loss 4.3363612322580245 acc 0.19522640109062195
+2026-06-22 11:42:46,871 INFO [Rank 0] Checkpoint: save to checkpoint /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/exp/cosyvoice3_noise_lora_ffn_all_lr2e5/llm/epoch_25_whole.pt
+2026-06-22 11:42:46,888 INFO Epoch 26 TRAIN info lr 2e-05 rank 0
+2026-06-22 11:42:46,888 INFO using accumulate grad, new batch size is 2 times larger than before
+2026-06-22 11:43:18,749 DEBUG TRAIN Batch 26/100 loss 2.131109 acc 0.207711 lr 0.00002000 grad_norm 6.108725 rank 0
+2026-06-22 11:43:34,152 DEBUG TRAIN Batch 26/200 loss 2.139952 acc 0.218175 lr 0.00002000 grad_norm 6.194998 rank 0
+2026-06-22 11:43:50,155 DEBUG TRAIN Batch 26/300 loss 2.145240 acc 0.186190 lr 0.00002000 grad_norm 5.005543 rank 0
+2026-06-22 11:44:05,721 DEBUG TRAIN Batch 26/400 loss 2.022640 acc 0.227754 lr 0.00002000 grad_norm 5.400443 rank 0
+2026-06-22 11:44:21,562 DEBUG TRAIN Batch 26/500 loss 2.122769 acc 0.198481 lr 0.00002000 grad_norm 5.680021 rank 0

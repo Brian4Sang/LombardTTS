@@ -1,0 +1,21 @@
+[2026-07-13 18:36:41,960] [INFO] [real_accelerator.py:203:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+/data2/niushihao/miniconda3/envs/cosyvoice/lib/python3.10/site-packages/pyworld/__init__.py:13: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+2026-07-13 18:37:11,737 INFO input frame rate=25
+/data2/niushihao/miniconda3/envs/cosyvoice/lib/python3.10/site-packages/torch/nn/utils/weight_norm.py:28: UserWarning: torch.nn.utils.weight_norm is deprecated in favor of torch.nn.utils.parametrizations.weight_norm.
+  warnings.warn("torch.nn.utils.weight_norm is deprecated in favor of torch.nn.utils.parametrizations.weight_norm.")
+2026-07-13 18:37:18,459 INFO input frame rate=25
+[llm] examples/libritts/cosyvoice3/exp/cosyvoice3_noise_k4/llm/epoch_98_whole.pt missing=0 unexpected=2
+[flow] examples/libritts/cosyvoice3/exp/cosyvoice3_noise_flow/flow/epoch_99_whole.pt missing=0 unexpected=0
+[spk] ['tianqing', 'zhihao']
+[B] 1600 utts done
+manifest -> /data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/eval_out/lombard_suite/spkood_lmflow_ep99/manifest_shard0.csv
+2026-07-13 19:11:34,453 DEBUG Attempting to acquire lock 140667741457472 on /data2/niushihao/.triton/autotune/Fp16Matmul_2d_kernel.pickle.lock
+2026-07-13 19:11:34,453 DEBUG Lock 140667741457472 acquired on /data2/niushihao/.triton/autotune/Fp16Matmul_2d_kernel.pickle.lock
+2026-07-13 19:11:34,454 DEBUG Attempting to release lock 140667741457472 on /data2/niushihao/.triton/autotune/Fp16Matmul_2d_kernel.pickle.lock
+2026-07-13 19:11:34,454 DEBUG Lock 140667741457472 released on /data2/niushihao/.triton/autotune/Fp16Matmul_2d_kernel.pickle.lock
+2026-07-13 19:11:34,458 DEBUG Attempting to acquire lock 140667741457616 on /data2/niushihao/.triton/autotune/Fp16Matmul_4d_kernel.pickle.lock
+2026-07-13 19:11:34,458 DEBUG Lock 140667741457616 acquired on /data2/niushihao/.triton/autotune/Fp16Matmul_4d_kernel.pickle.lock
+2026-07-13 19:11:34,459 DEBUG Attempting to release lock 140667741457616 on /data2/niushihao/.triton/autotune/Fp16Matmul_4d_kernel.pickle.lock
+2026-07-13 19:11:34,459 DEBUG Lock 140667741457616 released on /data2/niushihao/.triton/autotune/Fp16Matmul_4d_kernel.pickle.lock

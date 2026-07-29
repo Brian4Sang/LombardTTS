@@ -1,0 +1,147 @@
+================================================================================
+CosyVoice3 + 冻结BEATs 噪音条件 TTS —— 会话工作纪要
+日期: 2026-06-18 ~ 2026-06-19
+范围: adapter / LoRA 两版评测 → 全音频合成通路搭建 → 第3版(FFN-only LoRA)训练
+       → warm-continue 续训 200 epoch
+(本文件为工作纪要,非逐字聊天记录)
+================================================================================
+
+【背景】
+  目标: 给 CosyVoice3 LLM 加冻结 BEATs 噪音编码器, 按 (场景类型 × 分贝) 生成
+        Lombard 风格语音。硬约束: 全增量, 不改 CosyVoice 原有文件。
+  conda env: cosyvoice (/data2/niushihao/miniconda3/envs/cosyvoice/bin/python)
+  训练卡: 单卡 RTX 4090 (CUDA_VISIBLE_DEVICES=3)
+  (注: GPU 0-2 被另一项目 plaud-funasr ASR 占用, 端口 26669, 互不冲突)
+
+--------------------------------------------------------------------------------
+1. 确认前两版训练已跑完
+--------------------------------------------------------------------------------
+  - adapter-only: exp/cosyvoice3_noise_adapter/llm/   跑满 100 epoch (0-99)
+      训练 3h57m (06-17 20:10 ~ 06-18 00:07)
+      best CV = epoch 97 : loss 2.969  acc 0.270   (全程平稳, 无过拟合)
+  - LoRA (qkvo+ffn, r16/a32, lr1e-4): exp/cosyvoice3_noise_lora/llm/  100 epoch
+      训练 6h34m (06-18 09:59 ~ 16:33)
+      best CV = epoch 20 : loss 3.514  acc 0.235
+      之后严重过拟合: train acc 升至 0.49, CV loss 一路涨到 ep99 的 5.013
+  结论: 两版均完成; 推理选 adapter ep97 / lora ep20 (勿用 lora ep99)。
+
+--------------------------------------------------------------------------------
+2. token 级验证 (tools/verify_noise_llm.py)
+--------------------------------------------------------------------------------
+  对 4 个 ckpt (adapter ep97/ep99, lora ep20/ep99) 用同一文本 × 6 噪音条件生成
+  speech token, 比对序列发散度。
+  结果: 所有两两 ratio 在 0.02~0.24 (远 <1) → 噪音前缀确实在 steer LLM,
+       4 个 ckpt 的条件通路均生效。
+  注意: 该脚本只用 1 条默认文本 × 多条件, 不是测试集评测, 只验证"条件是否生效"。
+
+--------------------------------------------------------------------------------
+3. 新增全音频合成脚本 tools/synth_noise.py  (本次新建)
+--------------------------------------------------------------------------------
+  作用: 补上 README 待办的"全音频通路"。链路:
+    noise-LM (text + noise前缀 -> speech token)
+      -> flow (token + 固定说话人embedding -> mel)   [预训练原件, 不改]
+      -> hift (mel -> wav)                            [预训练原件, 不改]
+  要点:
+    - 噪音条件: 从 noise_bank.pt 取 (类型,dB) 的 768维 BEATs 向量 (20裁剪均值),
+      经 noise_adapter(768->896) 成 1 个前缀 token, 插在 <sos> 之后。
+      'none' = 不插前缀 (无条件 baseline, 等价原版 CosyVoice3LM)。
+    - 说话人 embedding: 固定 (从 data/stage1_dev/spk2embedding.pt 取 spk 1021),
+      只喂 flow 决定音色; 与噪音条件解耦, 保证不同 wav 只有噪音在变。
+    - 推理无参考音频 (prompt_speech_token 为空), 纯 instruct + 噪音条件生成。
+  噪音向量维度流转 (回答用户提问):
+    波形(SPL缩放) --BEATs--> (768,) --存bank, 20裁剪--> (20,768)
+    --取均值--> (768,) --unsqueeze--> (1,768) --L2 normalize--> (1,768)
+    --noise_adapter Linear(768->896)--> (1,896) --unsqueeze--> (1,1,896)
+    --concat 进 lm_input--> [sos][noise][text][task_id][...]
+    全链路唯一可训练映射 = noise_adapter (~0.689M); BEATs / Qwen2(adapter版) 冻结。
+
+  合成产物 (synth_out/, 每目录 16 wav = none + 5类型×3分贝, 同文本同说话人):
+    adapter_ep97/  adapter_ep99/  lora_ep20/  lora_ep99/
+  客观 RMS 能量随分贝: 无稳定单调趋势 (档间仅 2-5 dB, 大多非单调)。
+    原因: RMS 是弱指标 —— 录音响度已归一 + vocoder 归一; Lombard 主要体现在
+    谱倾斜/F0/发声用力/韵律, 而非裸幅度。需听感判断。
+
+--------------------------------------------------------------------------------
+4. 导出 EXPERIMENT_REPORT.txt  (adapter + lora 两版逐epoch指标)
+--------------------------------------------------------------------------------
+  claude_logs/EXPERIMENT_REPORT.txt: 目标/共同设置/两版差异/逐epoch指标表/结论。
+
+--------------------------------------------------------------------------------
+5. 第 3 版训练: FFN-only LoRA  (本次新建 config + 训练)
+--------------------------------------------------------------------------------
+  用户需求演进 (逐步收紧):
+    (a) LoRA 只加 FFN (gate/up/down), 去掉 qkvo; lr 1e-4 -> 1e-5
+    (b) 觉得 7.33M 仍偏大 -> 只加"重要位置": 仅 down_proj (FFN 输出投影,
+        直接写回残差流, 单点最关键), rank 16 -> 8
+    (c) alpha/r 调成 1 (r=8, alpha=8)
+  新增文件:
+    conf/cosyvoice3_noise_lora_ffn.yaml   (down_proj, r8/a8, lr1e-5, 100 epoch)
+    run_noise_train.sh 增加 lora_ffn 变体 (本是新增文件, 编辑无碍)
+  参数校验 (smoke test): 可训练 1.795M = LoRA 1.106M (仅 down_proj×48张量) +
+    noise_adapter 0.689M。相比 qkvo+ffn 版 9.49M 砍 ~75%。
+  训练 (06-18 19:56 ~ 06-19 00:36, 跑满 100 epoch):
+    exp/cosyvoice3_noise_lora_ffn/llm/
+    CV loss 全程单调下降到 ep99 仍在降 (ep90->99 仅 -0.04, 已贴地):
+      ep0 7.98/0.04  ep10 6.00/0.13  ep30 5.40/0.16  ep50 5.08/0.17
+      ep70 4.88/0.17  ep90 4.73/0.18  ep99 4.687/0.180
+    best CV = ep98 : loss 4.683 acc 0.181 (≈ep99)
+    train acc 0.185 ≈ CV acc 0.180 -> 零过拟合 gap。
+  评价:
+    - 抑制过拟合: 成功 (train≈CV, 全程不反弹)。
+    - 但欠拟合/没训够: lr 1e-5 太低, CV(4.68/0.18) 是四版最差, 输给只训 0.69M
+      的 adapter(2.97/0.27)。down_proj LoRA 在 1e-5 下学得太慢。
+  合成 synth_out/lora_ffn_ep99/ (16 wav): 部分高分贝条件输出明显偏短
+    (white_80=2.64s, factory2_80=2.24s, 整句应~6s) -> 该版不稳/会截断, 印证欠拟合。
+
+--------------------------------------------------------------------------------
+6. warm-continue 续训 200 epoch  (本次进行中)
+--------------------------------------------------------------------------------
+  用户决定: 在第3版基础上再跑 200 个 epoch; lr 加大到 5e-5 (用户选定)。
+  新增文件:
+    conf/cosyvoice3_noise_lora_ffn_cont.yaml (同 down_proj r8/a8, lr 5e-5,
+      max_epoch 300)
+    run_noise_train.sh 增加 lora_ffn_cont 变体 + 支持 CKPT 环境变量覆盖 --checkpoint
+  机制 (查证 cosyvoice/bin/train.py):
+    --checkpoint epoch_99_whole.pt 会读取其中 step/epoch -> start_epoch=99;
+    训练循环 for epoch in range(start_epoch+1, max_epoch) = range(100,300)
+    = 正好 200 个 epoch (epoch 100-299)。executor.step 只设计数器, 不快进 dataloader。
+  踩坑: 首次启动后 ~10min GPU 0% 误判为卡死 (实为首 epoch 数据管线 warmup +
+    监控等待时间不够); 重启后 90s 内 GPU 14.7GB/54%, 正常训练。
+  warm-start 验证: epoch100 起 train loss ~2.3 acc ~0.17, 与 ep99 收尾平滑衔接
+    (非随机态) -> 热启动成功。
+  输出 exp/cosyvoice3_noise_lora_ffn_cont/llm/, 日志 logs/train_lora_ffn_cont.log。
+  [完成] 06-19 16:16 ~ 06-20 01:43, 跑满 epoch 100-299 (200 epoch)。
+    CV loss 全程单调下降到 ep299 仍在降, best = ep299:
+      ep100 4.679/0.180  ep160 4.191/0.200  ep220 4.064/0.207
+      ep280 3.981/0.214  ep299 3.959/0.213 (train loss 2.08 acc 0.193)
+    best CV = ep299 : loss 3.959 acc 0.213; 仍零过拟合 (CV acc 0.213 >= train 0.193)。
+    末段已放缓 (ep280->299 仅 -0.02), 收益递减。
+  合成 synth_out/lora_ffn_cont_ep299/ (16 wav): 截断问题消失, 全部 4.76~7.96s 完整,
+    高分贝条件也稳定 (white_80=7.96s, 对比 ep99 仅 2.64s) -> +200ep 显著提升稳定性。
+  评价: 续训有效 (4.68->3.96, acc 0.18->0.21, 输出稳定), 但仍明显输给 adapter-only。
+
+--------------------------------------------------------------------------------
+四版横向对比 (各自 best CV, 截至记录时)
+--------------------------------------------------------------------------------
+  实验                  可训参数   lr/alpha    best ep   CV loss  CV acc  过拟合
+  adapter-only          0.69M      1e-4        ep97      2.969    0.270   否
+  LoRA qkvo+ffn         9.49M      1e-4/32     ep20      3.514    0.235   严重
+  LoRA down_proj        1.80M      1e-5/8      ep98      4.683    0.181   否(欠拟合)
+  LoRA down_proj 续训    1.80M      5e-5/8      ep299     3.959    0.213   否
+
+  总结: adapter-only 仍是总冠军 (2.969/0.270, 0.69M 参数 4h 即到)。down_proj LoRA
+  即便续训到 300 epoch (3.959/0.213) 仍明显不如 adapter; 续训确实有效 (截断消失、
+  指标提升) 但对此轻量条件任务, adapter-only 性价比与效果双赢。
+  推理选用: adapter epoch_97_whole.pt。
+
+--------------------------------------------------------------------------------
+本次新增/改动文件清单 (均为我们自己的增量文件)
+--------------------------------------------------------------------------------
+  新增: tools/synth_noise.py
+  新增: examples/.../conf/cosyvoice3_noise_lora_ffn.yaml
+  新增: examples/.../conf/cosyvoice3_noise_lora_ffn_cont.yaml
+  新增: examples/.../claude_logs/EXPERIMENT_REPORT.txt
+  新增: examples/.../claude_logs/2026-06-18-session-eval-and-lora-ffn.txt (本文件)
+  编辑: examples/.../run_noise_train.sh (加 lora_ffn / lora_ffn_cont 变体 + CKPT 覆盖)
+  CosyVoice 原有文件: 未改动 (符合硬约束)。
+================================================================================

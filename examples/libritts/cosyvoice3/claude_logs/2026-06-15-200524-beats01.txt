@@ -1,0 +1,929 @@
+╭─── Claude Code v2.1.177 ─────────────────────────────────────────────────────╮
+│                                          │ Tips for getting started          │
+│            Welcome back Brian!           │ Run /init to create a CLAUDE.md … │
+│                                          │ ───────────────────────────────── │
+│                  ▐▛███▜▌                 │ What's new                        │
+│                 ▝▜█████▛▘                │ Session titles are now generated… │
+│                   ▘▘ ▝▝                  │ Added `footerLinksRegexes` setti… │
+│                                          │ Improved Bedrock credential cach… │
+│   Opus 4.8 · Claude Enterprise · Plaud   │ /release-notes for more           │
+│            ~/codes/CosyVoice             │                                   │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+❯ 帮我把https://aka.ms/beats这个beats模型下载到/data2/niushihao/codes/beats下   
+
+  Listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+● aka.ms/beats redirects to the BEATs code page in microsoft/unilm, not directly
+  to a weight file. The pretrained checkpoints are linked from that README
+  (hosted on a Microsoft blob/valle storage). Let me find the actual checkpoint
+  URLs.
+
+● Fetch(https://github.com/microsoft/unilm/tree/master/beats)
+  ⎿  Received 305.4KB (200 OK)
+
+● The checkpoints are behind OneDrive share links. There are many variants
+  (iter1/2/3/3+, pretrained vs fine-tuned). Let me get the raw URLs so I can
+  pick the right one.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● These OneDrive links cover 20 different checkpoints. Before downloading I need
+  to know which one you want — they're large files and differ a lot in purpose.
+
+● User answered Claude's questions:
+  ⎿  · aka.ms/beats 列出了 20 个 checkpoint。你想下载哪一个？ → BEATs_iter3+ 
+     (AS2M) 预训练
+
+● 已确认：BEATs_iter3+ (AS2M) 预训练模型。链接是 OneDrive 短链，我用 OneDrive
+  直链 API 转换后下载。
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● 401. Let me resolve the short link to its real OneDrive URL first, then encode
+  that.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Link has migrated to SharePoint. Let me try variants of the direct-download
+  API.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● api.onedrive.com is deprecated for these migrated links. Let me trace the full
+  SharePoint redirect to find the real download host.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● These links now require interactive Microsoft auth — the headless 403s confirm
+  Microsoft moved personal OneDrive to a SharePoint backend that blocks
+  scripted direct download. Let me try a full cookie-bearing GET to capture the
+  final personal-content host.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The official link now lands on the OneDrive web SPA, which generates the
+  actual download token via JavaScript in a logged-in browser — plain curl can't
+  get past it (hence the 401/403s). This is a hard blocker for headless
+  download of these specific migrated personal-OneDrive links.
+
+  Let me check for a reputable Hugging Face mirror as an alternative.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● camenduru/beats (a well-known ML model mirror) likely holds the original .pt
+  files. Let me check its contents.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● That repo only has the fine-tuned cpt2, not the pretrained one you chose. Let
+  me search HF specifically for the pretrained BEATs_iter3_plus_AS2M.pt.
+  Ran 2 shell commands (ctrl+o to expand)
+
+● I found the situation. Here's where things stand:
+
+  The official aka.ms/beats links can't be downloaded headlessly. They're
+  personal-OneDrive share links that Microsoft migrated to a SharePoint backend.
+  Every scripted approach returns 401/403 — the real download token is minted
+  by JavaScript in a logged-in browser. curl/wget cannot get past it.
+
+  I found a Hugging Face mirror that has exactly the file you chose:
+
+  - SongsongBaobao8694/beats-iter3 → contains BEATs_iter3_plus_AS2M.pt (the
+  pretrained model)
+
+  But it's an unofficial uploader (not Microsoft), and .pt files are Python
+  pickles — loading one from an untrusted source can execute arbitrary code. So
+  I want your call before pulling it.
+
+● User answered Claude's questions:
+  ⎿  · 官方 OneDrive 链接无法用 curl 下载。怎么继续？ → 我手动浏览器下载
+
+● 好的，手动浏览器下载是最稳妥的。下面是你需要的信息：
+
+  1. 下载链接（你选的 BEATs_iter3+ (AS2M) 预训练）：
+  https://1drv.ms/u/s!AqeByhGUtINrgcpke6_lRSZEKD5j2Q?e=A3FpOf
+  在浏览器打开后点右上角 Download 即可。文件名应为 BEATs_iter3_plus_AS2M.pt（约
+  350MB 左右）。
+
+  2. 放到目标目录（我已经创建好了 /data2/niushihao/codes/beats/）：
+
+  如果你下载到本地机器，用 scp 传到服务器：
+  scp BEATs_iter3_plus_AS2M.pt niushihao@<服务器>:/data2/niushihao/codes/beats/
+  如果浏览器就在这台服务器上（或已下到服务器某处），直接 mv 过去：
+  mv ~/Downloads/BEATs_iter3_plus_AS2M.pt /data2/niushihao/codes/beats/
+
+  3. 完成后告诉我，我会帮你验证文件完整性（检查它能否正常用 torch.load
+  加载、确认是预训练 checkpoint、参数结构等）。
+
+  下载好放进去后跟我说一声就行。
+
+✻ Crunched for 3m 50s
+
+※ recap: Goal: get the BEATs_iter3+ (AS2M) pretrained model into /data2/niushihao/codes/beats. The official OneDrive link can't be downloaded via curl, so you're downloading it manually in the browser. Next: place the .pt file in that folder and tell me, so I can verify it. (disable recaps in /config)
+
+❯ 我放这里了/data2/niushihao/codes/beats/BEATs_iter3_plus_AS2M.pt               
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● 345MB, valid PyTorch zip archive. Let me verify it loads and confirm it's the
+  pretrained checkpoint.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● No torch in the default python3. Let me find an environment that has it.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● 文件验证通过 ✅
+
+  ┌───────┬─────────────────────────────────────────────────────────────────┐
+  │ 项目  │                              结果                               │
+  ├───────┼─────────────────────────────────────────────────────────────────┤
+  │ 路径  │ /data2/niushihao/codes/beats/BEATs_iter3_plus_AS2M.pt           │
+  ├───────┼─────────────────────────────────────────────────────────────────┤
+  │ 大小  │ 345 MB                                                          │
+  ├───────┼─────────────────────────────────────────────────────────────────┤
+  │ SHA25 │ d43cbfad4d7b56381c061d7a24774f908d4d94c72961f6eb1d9090ff18cd8d3 │
+  │ 6     │ 4                                                               │
+  ├───────┼─────────────────────────────────────────────────────────────────┤
+  │ 格式  │ 合法 PyTorch checkpoint，torch.load 正常加载                    │
+  ├───────┼─────────────────────────────────────────────────────────────────┤
+  │ 结构  │ cfg + model,12 层 encoder,768 维,12 头,patch=16                 │
+  ├───────┼─────────────────────────────────────────────────────────────────┤
+  │ 参数  │ 90.4M（250 个张量）                                             │
+  │ 量    │                                                                 │
+  ├───────┼─────────────────────────────────────────────────────────────────┤
+  │ 分类  │ 无 predictor → 确认是预训练模型（不是 fine-tuned 分类版）       │
+  │ 头    │                                                                 │
+  └───────┴─────────────────────────────────────────────────────────────────┘
+
+  这正是你要的 BEATs_iter3+ (AS2M) 预训练 checkpoint——结构和官方一致（标准
+  BEATs-base：12/768/12,90M 参数),没有 AudioSet
+  分类头,适合做特征提取或下游微调。
+
+  文件已就位、可正常使用。需要的话我可以帮你写一段加载它做特征提取的示例代码(需
+  配合 microsoft/unilm/beats 里的 BEATs.py / BEATs_config 模块)。
+
+✻ Worked for 49s
+
+❯ 我现在想在/data2/niushihao/codes/CosyVoice这个cosyvoice3上添加beats作为环境/  
+  噪音信息编码器，按照大概这个思路做一下训练，噪音编码器:不需要从头训练。可以用 
+  一个frozen的预训练音频编码器，(甚至复用现有speechtokenizer 的 encoder         
+  部分)对环境噪音段提特征                                                       
+  噪，池化成一个或几个向量;arget, forward, inference, inference_bistream        
+  (甚至复用现有speechtokenizer 的 encoder 部分)对环境噪音段提特征               
+  噪音编码器:不需要从头训练。可以用一个frozen的预训练音频编码1.2.Adapter: -层   
+  nn.Linear(noise_dim, 896) (仿 照                                              
+  spk_embed_affine_3.注入位置:拼在序列前缀，比如                                
+  [sos][noise_emb][instruct][text][t四处的拼接逻辑;4.训练:adapter必然全量更新， 
+  LLM主干建议LoRA或低学习率微调。                                               
+  layer)，这是新增的可训练参数;                                                 
+  ask_id][speech], 对应 target 填 IGNORE_ID. 需要改                             
+  prepare_lm_input_t;。让模型能根据额外的环境embedding生成对应环境下的lombard风 
+  格的合成tts，先在/plan模式下做一下规划？                                      
+
+● I'll plan this properly. Let me first enter plan mode and explore the
+  CosyVoice3 codebase to ground the plan in the actual code.
+
+● Entered plan mode
+  Claude is now exploring and designing an implementation approach.
+
+● I'll explore the CosyVoice3 codebase to ground the plan. Let me launch
+  parallel Explore agents on the key areas.
+
+● 3 background agents launched (↓ to manage)
+   ├ Explore LLM model & input prep
+   ├ Explore data pipeline & config
+   └ Explore training, BEATs, speech tokenizer
+
+● I've launched 3 parallel Explore agents to map the CosyVoice3 codebase:
+  1. LLM module — the model class, spk_embed_affine_layer,
+  forward/inference/inference_bistream, prepare_lm_input_target, IGNORE_ID
+  masking.
+  2. Data pipeline & config — processors, padding/collate, embedding flow,
+  training YAML.
+  3. Training, BEATs, speech tokenizer — existing audio encoders to potentially
+  reuse, BEATs vendoring, train loop, freeze/LoRA support, checkpoint loading,
+  inference injection point.
+
+  I'll wait for their results, then synthesize the plan. Standing by for
+  completions.
+
+✻ Sautéed for 51s
+
+❯ 这个训练环境可以使用这个：cosyvoice                                           
+  /data2/niushihao/miniconda3/envs/cosyvoice                                    
+
+● 记下了 — 训练/验证用
+  /data2/niushihao/miniconda3/envs/cosyvoice/bin/python(conda env
+  cosyvoice)。我会在计划的验证步骤里用这个环境。
+
+  3 个 Explore agent 还在跑,等它们返回后我综合出规划。
+
+✻ Sautéed for 6s
+
+● Agent "Explore data pipeline &amp; config" completed · 1m 37s
+
+● Data pipeline agent done. Key findings: LLM is CosyVoice3LM (Qwen2, hidden
+  896), raw waveform available at 24kHz in the filter→compute_fbank stages,
+  parse_embedding produces the (256,) speaker embedding, and padding assembles
+  the batch dict. Waiting on the LLM-internals and training/BEATs agents before
+  writing the plan.
+
+✻ Baked for 8s
+
+● Agent "Explore training, BEATs, speech tokenizer" completed · 1m 27s
+
+● Training/BEATs agent done. Key points: BEATs source isn't vendored (need to
+  add it), train.py loads checkpoints with strict=False (so new adapter params
+  are safe), spk_embed_affine_layer is Linear(192→896) and the speaker embedding
+  is injected at llm.py:128-130. Waiting on the third agent (LLM
+  prepare_lm_input_target / sequence-construction internals) — that's the most
+  critical for the injection logic.
+✻ Crunched for 5s
+
+● Agent "Explore LLM model &amp; input prep" completed · 2m 1s
+
+● All three exploration reports are in. Before writing the plan, let me verify
+  the most critical code paths myself — the CosyVoice3LM init/forward,
+  prepare_lm_input_target, the padding collate, and parse_embedding.
+
+  Read 2 files (ctrl+o to expand)
+
+● Confirmed the exact injection mechanics. Let me read the CosyVoice3LM class
+  definition and the parse_embedding/resample processors to finalize where the
+  adapter and 16kHz waveform hooks go.
+
+  Read 2 files (ctrl+o to expand)
+
+● I now have a precise, code-level picture. Confirmed: CosyVoice3LM (llm.py:664)
+  currently does not use any embedding in the LLM path — the speaker embedding
+  only feeds the flow model. So the environment-conditioning path is entirely
+  new. The unistream injection point is prepare_lm_input_target
+  (llm.py:342-343): [sos][instruct][text][task_id][speech] with target
+  IGNORE_ID*(1+instruct_len+text_len) + speech + eos.
+
+  Before finalizing the plan, I need to resolve three design questions that
+  change the implementation substantially.
+
+● User answered Claude's questions:
+  ⎿  · 训练时喂给 BEATs 的“环境噪声段”音频从哪里来？这决定数据管道怎么改。 → 
+     独立噪声文件(配对)
+     · BEATs 推理放在哪里？(BEATs 本身冻结,只训 adapter) → 离线预计算缓存(推荐)
+     · LLM 主干怎么训？(adapter 必然全量更新) → 冻结 LLM,只训 adapter(推荐先试)
+
+● All decisions locked in:
+  - Noise source: paired noise wav per utterance (manifest/parquet)
+  - BEATs: offline-precompute the pooled 768-d vector, cache like utt_embedding
+  — BEATs never runs in the training loop
+  - LLM: freeze Qwen2 backbone, train only the noise adapter first
+
+  Let me read the parquet-packing script and parse_embedding to nail the exact
+  offline-caching pattern, then write the plan.
+
+  Read 2 files (ctrl+o to expand)
+
+● I have everything I need. The offline caching pattern is clear:
+  utt2embedding.pt (a {utt: vector} dict) → packed as a parquet column → parsed
+  by parse_embedding → stacked in padding. I'll mirror that exactly for the
+  noise embedding. Writing the plan now.
+
+● Updated plan
+  ⎿  /plan to preview
+  ⎿  User rejected Claude's plan:
+     ╭─────────────────────────────────────────────────────────────────────────╮
+     │ Plan: 给 CosyVoice3 加 BEATs 环境/噪音编码器（Lombard 风格条件 TTS）    │
+     │                                                                         │
+     │ Context                                                                 │
+     │                                                                         │
+     │ 目标：让 CosyVoice3 的 LLM 在生成 speech token                          │
+     │ 时，额外条件于一段"环境噪音"的表征，从而能生成对应环境下的 Lombard      │
+     │ 风格语音（在噪声中说话时人会不自觉提高音量/改变韵律）。                 │
+     │                                                                         │
+     │ 做法（已与用户确认的关键决策）：                                        │
+     │ - 噪音编码器：用 frozen 预训练                                          │
+     │ BEATs（/data2/niushihao/codes/beats/BEATs_iter3_plus_AS2M.pt，768       │
+     │ 维，已下载验证），不训练它。                                            │
+     │ - 噪音音频来源：每条样本在 manifest 里配一个独立的环境噪音              │
+     │ wav（noise.scp）。                                                      │
+     │ - BEATs 推理位置：离线预计算，把每条样本噪音段池化成一个 768            │
+     │ 维向量缓存进 parquet（仿照现有 utt_embedding），训练循环里完全不跑      │
+     │ BEATs——最快、最省显存。                                                 │
+     │ - Adapter：新增一层 nn.Linear(768, 896)（仿                             │
+     │ spk_embed_affine_layer），是唯一新增可训练参数。                        │
+     │ - 注入位置：序列前缀，[sos][noise_emb][instruct][text][task_id][speech] │
+     │ ，noise 位置 target 填 IGNORE_ID。                                      │
+     │ - LLM 主干：先冻结 Qwen2 主干，只训                                     │
+     │ adapter（最安全，先验证环境条件是否生效），不够再放开。                 │
+     │                                                                         │
+     │ 关键代码事实（已核对）：                                                │
+     │ - CosyVoice3 用 CosyVoice3LM（cosyvoice/llm/llm.py:664），当前 LLM      │
+     │ 路径完全没用到任何 embedding（speaker emb 只喂                          │
+     │ flow），所以这是一条全新的条件通路。                                    │
+     │ - 训练序列拼接在 prepare_lm_input_target（llm.py:302-349）。unistream（ │
+     │ llm.py:342-343）：                                                      │
+     │ target = [IGNORE_ID]*(1+instruct_len+text_len) + speech_token + [eos]； │
+     │ input = concat([sos, instruct_emb, text_emb, task_id, speech_emb])。    │
+     │ - train.py:137-138 用 load_state_dict(strict=False) 加载 checkpoint →   │
+     │ 新增 adapter 随机初始化、不报错。                                       │
+     │ - 离线 embedding 流程：utt2embedding.pt（{utt: vec}）→                  │
+     │ make_parquet_list.py 写成 parquet 列 →                                  │
+     │ parse_embedding（processor.py:225）读出 →                               │
+     │ padding（processor.py:380-431）stack 成 batch[...]。                    │
+     │ - 音频在 pipeline 里以 24kHz 存在 sample['speech']；parse_embedding     │
+     │ 已有 16kHz 重采样范式（processor.py:236）。BEATs 需要 16kHz 单声道。    │
+     │                                                                         │
+     │ ---                                                                     │
+     │ 实施步骤                                                                │
+     │                                                                         │
+     │ A. Vendor BEATs 源码 + 包装器（新增文件，不改动已有逻辑）               │
+     │                                                                         │
+     │ 1. 新建 cosyvoice/beats/，从 microsoft/unilm beats/ 拷入                │
+     │ BEATs.py、backbone.py、modules.py、Tokenizers.py（quantizer.py          │
+     │ 若被引用一并拷）。加 __init__.py。                                      │
+     │ 2. 新建 cosyvoice/beats/noise_encoder.py：包装类 BeatsNoiseEncoder      │
+     │   - __init__(ckpt_path)：torch.load → 用 ckpt 内 cfg 构                 │
+     │ BEATsConfig+BEATs，load_state_dict(ckpt['model'])，.eval()，所有参数    │
+     │ requires_grad=False。                                                   │
+     │   - @torch.no_grad() extract(wav_16k)：BEATs.extract_features(wav,      │
+     │ padding_mask) → (T', 768) → mean-pool over T' →                         │
+     │ (768,)（单向量；如需"几个向量"后续可换 attention pool，先用 mean）。    │
+     │                                                                         │
+     │ B. 离线预计算噪音向量（新增脚本）                                       │
+     │                                                                         │
+     │ 3. 新建 tools/extract_noise_embedding.py（仿现有                        │
+     │ local/extract_embedding.py 风格）：                                     │
+     │   - 读 --dir 下的 noise.scp（utt /path/to/noise.wav），用               │
+     │ BeatsNoiseEncoder 对每个噪音 wav（load→16k mono）提 768 向量。          │
+     │   - 输出 utt2noise_embedding.pt（{utt: list/tensor(768)}）到该目录。    │
+     │   - 用 cosyvoice conda env 跑。                                         │
+     │ 4. 改 tools/make_parquet_list.py：                                      │
+     │   - __main__ 里加载 utt2noise_embedding =                               │
+     │ torch.load('{src}/utt2noise_embedding.pt') if exists（仿 :99）。        │
+     │   - job() 里加 df['noise_embedding'] = [utt2noise_embedding[utt] for    │
+     │ utt in utt_list]（仿 :40-41，对缺失 utt 用零向量兜底）。                │
+     │                                                                         │
+     │ C. 数据管道：把 noise_embedding 读进 batch                              │
+     │                                                                         │
+     │ 5. cosyvoice/dataset/processor.py：                                     │
+     │   - parse_embedding（:225）末尾加：若 'noise_embedding' in sample 则转  │
+     │ float32 并按需 F.normalize；否则 sample['noise_embedding'] =            │
+     │ torch.zeros(768)（无噪音=静默条件，可作 dropout 正则）。                │
+     │   - padding（:380-431，紧跟 :402 speaker emb stack）加：                │
+     │ batch['noise_embedding'] = torch.stack([sample[i]['noise_embedding']    │
+     │ for i in order], dim=0)（(B,768)）。                                    │
+     │   - （无需改 YAML pipeline 列表——复用 parse_embedding 节点。）          │
+     │                                                                         │
+     │ D. 模型：adapter + 前缀注入 + 冻结（cosyvoice/llm/llm.py）              │
+     │                                                                         │
+     │ 6. CosyVoice3LM.__init__（:665）新增参数 noise_embed_dim: int =         │
+     │ 768、freeze_llm: bool = True：                                          │
+     │   - self.noise_embed_affine_layer = nn.Linear(noise_embed_dim,          │
+     │ llm_input_size)（768→896）。                                            │
+     │   - 若 freeze_llm：对 self.llm / self.speech_embedding /                │
+     │ self.llm_decoder 全部 requires_grad_(False)，仅                         │
+     │ noise_embed_affine_layer 可训。                                         │
+     │ 7. prepare_lm_input_target（:302）加形参                                │
+     │ noise_emb（(B,1,896)），两条路径都在 sos 之后 插入 noise，并多补 1 个   │
+     │ IGNORE_ID：                                                             │
+     │   - unistream（:342-343）→ target = [IGNORE_ID]*(1 + 1 + instruct_len + │
+     │ text_len) + speech + [eos]；input = concat([sos, noise_emb[i],          │
+     │ instruct_emb, text_emb, task_id, speech_emb])。                         │
+     │   - bistream（:319-321）→ 初始 this_lm_input=[sos,                      │
+     │ noise_emb[i]]、this_lm_target=[IGNORE_ID, IGNORE_ID]，其余不变。        │
+     │ 8. forward（:351）在调用 prepare_lm_input_target 前算：                 │
+     │ noise_emb = self.noise_embed_affine_layer(F.normalize(batch['noise_embe │
+     │ dding'].to(device), dim=1)).unsqueeze(1)，传入。                        │
+     │                                                                         │
+     │ E. 推理通路（llm.py + frontend + cli）                                  │
+     │                                                                         │
+     │ 9. CosyVoice3LM 的 inference 与 inference_bistream（:458 / :551）：加   │
+     │ noise_embedding 形参，算 noise_emb 后在 lm_input = concat([sos_emb,     │
+     │ ...]) 里把它接在 sos_emb 之后。                                         │
+     │ 10. cosyvoice/cli/frontend.py：加                                       │
+     │ _extract_noise_embedding(noise_wav)（用 BeatsNoiseEncoder，16k          │
+     │ mono），在相关 frontend_* 方法的 model_input 里加                       │
+     │ 'noise_embedding'（无噪音传零向量）。                                   │
+     │ 11. cosyvoice/cli/model.py：把 noise_embedding 透传给                   │
+     │ llm.inference(...)。                                                    │
+     │                                                                         │
+     │ F. 配置                                                                 │
+     │                                                                         │
+     │ 12. examples/libritts/cosyvoice3/conf/cosyvoice3.yaml（及               │
+     │ pretrained_models/.../cosyvoice3.yaml 推理用）：CosyVoice3LM 下加       │
+     │ noise_embed_dim: 768、freeze_llm: True。                                │
+     │ 13. （可选）train_utils.py 优化器改成只收 filter(lambda p:              │
+     │ p.requires_grad, model.parameters())，避免冻结参数进 optimizer。        │
+     │                                                                         │
+     │ ---                                                                     │
+     │ 注意点 / 风险                                                           │
+     │                                                                         │
+     │ - checkpoint 兼容：训练用 strict=False（已是）→ adapter 随机初始化      │
+     │ OK。推理 cli/model.py 是 strict=True，但加载的是训练后含 adapter 的     │
+     │ ckpt，所以没问题；不要用原始预训练 ckpt 配新结构做 strict=True 推理。   │
+     │ - 噪音=静默 dropout：训练时随机把 noise_embedding 置零（如              │
+     │ 10%），让模型学会"无条件"也能跑，推理更鲁棒。                           │
+     │ - BEATs 内部自带 16k fbank：喂原始 16k 波形即可，不要自己再算 fbank。   │
+     │ - bistream 改动务必和 unistream 保持"sos 后插 noise + 多 1 个           │
+     │ IGNORE_ID"一致，否则 target 错位。                                      │
+     │                                                                         │
+     │ ---                                                                     │
+     │ 验证（用 /data2/niushihao/miniconda3/envs/cosyvoice/bin/python）        │
+     │                                                                         │
+     │ 1. BEATs 包装器：脚本对一个 wav 跑 BeatsNoiseEncoder.extract → 确认输出 │
+     │ (768,)、requires_grad=False、不同噪音向量有区分度。                     │
+     │ 2. 离线缓存：在一个小 demo 目录跑 extract_noise_embedding.py +          │
+     │ make_parquet_list.py → 读回 parquet 确认有 noise_embedding 列、shape    │
+     │ 768。                                                                   │
+     │ 3. 数据管道：构 1 个 batch，打印 batch['noise_embedding'].shape ==      │
+     │ (B,768)。                                                               │
+     │ 4. forward 形状/可训参数：构造一个 mini batch 跑 CosyVoice3LM.forward： │
+     │   - 确认 loss 能反传；                                                  │
+     │   - sum(p.requires_grad for p in model.parameters()) 只数到 adapter 的  │
+     │ 2 个参数（weight+bias）；                                               │
+     │   - 对照插入前后 lm_input 长度 +1、lm_target 对应位置是 IGNORE_ID。     │
+     │ 5. 过拟合 smoke test：拿极小数据集（几十条，含噪音配对）跑几百步，loss  │
+     │ 应明显下降；换不同 noise_embedding 输入，生成的 speech token            │
+     │ 分布应有可观察差异（验证条件确实生效）。                                │
+     │ 6. 端到端推理：训练后用 cli                                             │
+     │ 跑一句，分别给"安静"和"嘈杂"噪音条件，听/看输出是否呈现 Lombard 倾向。  │
+     ╰─────────────────────────────────────────────────────────────────────────╯
+
+● 好的,先把环境和数据准备好。我先做两件不依赖你具体数据的事:vendor BEATs 源码 + 
+  验证它在 cosyvoice 
+  环境能加载,同时摸清现有数据准备脚本的布局好让噪音提取脚本对齐。
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● BEATs vendored. Data prep is standard kaldi-style
+  (wav.scp→extract_embedding.py→make_parquet_list.py), so the noise script
+  mirrors tools/extract_embedding.py. Let me check BEATs' internal import style
+  (matters for packaging) and read the embedding-extraction script to mirror.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● BEATs uses bare from backbone import ... (assumes flat sys.path). To package
+  it under cosyvoice/beats/, I'll convert those to relative imports. Let me view
+  the exact import blocks.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● extract_features returns (x, padding_mask) with x = (B, T', 768) (no predictor
+  head, confirmed). Pooled vector = x.mean(dim=1). Now I'll fix the three
+  relative imports and add the package init.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Now the wrapper. Let me write noise_encoder.py and verify the whole thing
+  loads + runs in the cosyvoice env.
+
+● Write(cosyvoice/beats/noise_encoder.py)
+  ⎿  User rejected write to cosyvoice/beats/noise_encoder.py
+      1 # Copyright (c) 2024
+      2 #
+      3 # Licensed under the Apache License, Version 2.0 (the "License");
+      4 # you may not use this file except in compliance with the License
+        .
+      5 """Frozen BEATs environment/noise encoder.
+      6 
+      7 Wraps the vendored microsoft/unilm BEATs model. Given a noise/env
+        ironment
+      8 audio segment (16kHz mono waveform), produces a single pooled 768
+        -d embedding
+      9 that conditions the CosyVoice3 LLM for Lombard-style synthesis.
+     … +47 lines
+
+❯ 先别管代码了，先把环境数据搭建好。你能从这个链接直接下载数据吗。https://1drv. 
+  ms/f/c/6c1f3d2be9b0f2f9/IgC3oYhRO2ZSQLlLqf6OyKOzAU73R7ekGFgt3e0qKv7NRVU?e=E2J 
+  1n8                                                                           
+
+  Ran 2 shell commands (ctrl+o to expand)
+● 和之前的模型链接一样,这个文件夹链接也是已迁移到 SharePoint 的个人 OneDrive 
+  分享链(migratedtospo=true)。我试了重定向追踪和 OneDrive shares API
+  列目录,全部返回 401/403 —— 真正的下载/列目录 token 必须由登录浏览器里的
+  JavaScript 生成,curl/wget 拿不到。所以我无法直接从这个链接下载。
+
+  有两条可行路径,你选一个:
+
+● User answered Claude's questions:
+  ⎿  · OneDrive 文件夹无法用 curl 直接下载,怎么把数据弄到服务器? → 
+     我手动浏览器下载
+
+● 好的。请按这样操作,把数据弄到服务器:
+
+  1. 浏览器下载
+  - 在浏览器打开:https://1drv.ms/f/c/6c1f3d2be9b0f2f9/IgC3oYhRO2ZSQLlLqf6OyKOzAU
+  73R7ekGFgt3e0qKv7NRVU?e=E2J1n8
+  - 右上角 Download —— OneDrive 会把整个文件夹打包成一个 .zip。
+
+  2. 传到服务器(如果你是在本地机器下载的)
+  scp ~/Downloads/<下载的文件名>.zip
+  niushihao@<服务器>:/data2/niushihao/codes/CosyVoice/data/
+  如果浏览器就在这台服务器上,直接放到某个目录即可,比如
+  /data2/niushihao/codes/CosyVoice/data/。
+
+  3. 告诉我两件事,我接着做解压 + 数据准备:
+  - zip(或解压后目录)的完整路径;
+  - 这批数据大概的结构/内容(比如:是 wav + 文本 + 配对的 noise 音频?还是已经是
+  kaldi 风格的 wav.scp/text/utt2spk?有没有噪音文件、怎么和语音对应)。
+
+  等你放好、把路径发我就行。放好之前我先停在这里(代码改动也先不动)。
+
+✻ Sautéed for 1h 33m 29s
+
+❯ 我这个数据集是五种场景*三种不同分贝的不同说话人的录音数据大概70h。但噪音场景  
+  也只有15种，是否足够训练？                                                    
+
+● 先给结论:70 小时足够,15 个噪音条件"够训练、但不够泛化"。 关键瓶颈不是时长(70h
+  很充足,平均每条件约 4–5h),而是多样性和混淆两件事。分开说:
+
+  1. 取决于你的目标
+
+  - 目标 A:在这 15 种已知场景下控制 Lombard 风格 → 完全够。Lombard
+  效应主要由**噪音级别(dB/SNR)**驱动,其次才是噪音频谱类型。你有 3 个 dB 档 + 5
+  种场景,足以让模型学会"这个环境 → 对应的提音量/变韵律"。
+  - 目标 B:训练一个能泛化到任意没见过环境的连续噪音编码器 → 偏薄。只有 15
+  个离散条件时,adapter+LLM 很容易退化成一个15 路分类器(把 BEATs 向量映射到 15
+  个模式),而不是学到 BEATs 那个连续流形。换没见过的噪音,行为不可控。
+
+  2. 真正的两个风险(比"够不够"更重要)
+
+  ① 说话人 × 条件 的混淆(最大风险)
+  如果某些说话人只出现在某些噪音条件下,模型会把说话人身份泄漏进噪音 
+  embedding,无法区分"是这个环境导致的 Lombard"还是"这个人本来就这么说"。
+  → 需要检查你的数据矩阵:理想是同一批说话人尽量横跨多个场景/dB。这点比加数据更关
+  键。
+
+  ② 退化成离散选择器
+  如果每个条件只给一个固定噪音向量,模型会记住 15 个点。
+
+  3. 让 15 个条件训得更好的做法(按重要性排)
+
+  1. 喂变化的真实噪音片段(最重要、最省事):对同一条件,从该场景录音里随机裁不同的
+  噪音段喂 BEATs,使条件内 embedding 有连续抖动 → 逼模型用流形而非记 15 个点。
+  2. 保证说话人×条件平衡,避免上面①的混淆。
+  3. 留出验证集:留 1 个场景或 1 个 dB 档(或几个说话人)不参与训练,专门测泛化。
+  4. 噪音 embedding 
+  dropout:训练时随机把噪音向量置零(~10%),让模型也能"无条件"工作,推理更稳。
+  5. 想要更强泛化/连续控制 → 外部噪音库增广(MUSAN/WHAM/DEMAND 按可控 SNR
+  混入干净语音):这是把 15 个点变成连续流形、把 3 个 dB
+  变成连续档的最大杠杆。可作为第二阶段。
+
+  4. 对当前方案的影响
+
+  我们已定的"冻结 LLM + 只训小 
+  adapter"恰好是低多样性下最稳的选择——可训练参数少、不容易在 15
+  个条件上过拟合。所以先用你这 70h 跑起来验证 Lombard 
+  控制是否生效,完全合理;之后再决定要不要上噪音库增广来换泛化。
+
+  ---
+  一个我需要确认的关键点:你的 15 
+  个条件里,说话人是怎么分布的?(同一说话人是否在多个场景/dB
+  下都有录音?)这直接决定会不会发生说话人-环境混淆,也影响验证集怎么切。等你数据放
+  好后我也可以直接统计这个矩阵给你看。
+
+✻ Baked for 55s
+
+❯ 对的，同一个说话人在不同场景/db下都有录音                                     
+
+● 很好,这是最理想的布局——直接消除了我担心的最大风险(说话人-环境混淆)。因为每个说
+  话人都横跨多个场景/dB,噪音 embedding 里就没法稳定地编码"说话人身份"(同一个人对
+  应多个不同环境向量),模型只能把环境维度学成真正的环境信息。这意味着:
+
+  1. 噪音条件可以干净地解耦 → adapter 学到的就是"环境 → Lombard
+  调整",不会变成偷偷记说话人。
+  2. 验证集切法更灵活:既能"留出说话人"测对新人的泛化,也能"留出场景/dB"测对新环境
+  的泛化,两者不冲突。建议两种都留一点(留几个说话人 + 留 1 个 dB 档或 1
+  个场景),分别评估。
+
+  还有一个会显著增强训练信号的点,需要你确认:
+
+  同一说话人在不同条件下,念的文本内容是不是也对齐/重复的?(即近似平行语料:同一句
+  话在 5 场景 × 3 dB 下都录了一遍)
+
+  - 如果是平行的:这是非常强的信号——同人同文本,唯一变量就是环境 →
+  模型能极精准地学到"环境改变了哪些声学特征"。这种情况下 15
+  个条件的"少"几乎可以忽略,效果会很好。
+  - 如果不是平行的(每个条件念不同内容):也没问题,只是信号稍弱,更要靠我之前说的"条
+  件内随机裁不同噪音段"来防止记成 15 个点。
+
+  另外提醒一句:无论平行与否,**"同一条件喂变化的真实噪音片段"**这条还是要做(从该
+  场景录音里随机裁噪音段),否则每条件一个固定向量,模型还是容易记死 15 个点。
+
+  你确认下文本是否平行,我就能把数据准备脚本(噪音段怎么裁、验证集怎么切)定下来。
+  数据放好后我也可以先帮你统计一下 说话人×场景×dB 的样本矩阵,确认平衡度。
+
+✻ Churned for 28s
+
+❯ 你先根据Cosyvoice项目的requirement的要求把环境装好吧？在现在的conda activate  
+  cosyvoice的这个环境下安装就行                                                 
+
+● I'm currently in plan mode (read-only), so I can't run installs yet. Let me
+  first locate the requirements (read-only), then exit plan mode so I can
+  install into the cosyvoice env.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Requirements found; the env already has the pinned torch==2.3.1+cu121 /
+  torchaudio==2.3.1, so installing won't disturb the CUDA build. I'll exit plan
+  mode so I can install into the cosyvoice env.
+  ⎿  User rejected Claude's plan:
+     ╭─────────────────────────────────────────────────────────────────────────╮
+     │ Plan: 给 CosyVoice3 加 BEATs 环境/噪音编码器（Lombard 风格条件 TTS）    │
+     │                                                                         │
+     │ Context                                                                 │
+     │                                                                         │
+     │ 目标：让 CosyVoice3 的 LLM 在生成 speech token                          │
+     │ 时，额外条件于一段"环境噪音"的表征，从而能生成对应环境下的 Lombard      │
+     │ 风格语音（在噪声中说话时人会不自觉提高音量/改变韵律）。                 │
+     │                                                                         │
+     │ 做法（已与用户确认的关键决策）：                                        │
+     │ - 噪音编码器：用 frozen 预训练                                          │
+     │ BEATs（/data2/niushihao/codes/beats/BEATs_iter3_plus_AS2M.pt，768       │
+     │ 维，已下载验证），不训练它。                                            │
+     │ - 噪音音频来源：每条样本在 manifest 里配一个独立的环境噪音              │
+     │ wav（noise.scp）。                                                      │
+     │ - BEATs 推理位置：离线预计算，把每条样本噪音段池化成一个 768            │
+     │ 维向量缓存进 parquet（仿照现有 utt_embedding），训练循环里完全不跑      │
+     │ BEATs——最快、最省显存。                                                 │
+     │ - Adapter：新增一层 nn.Linear(768, 896)（仿                             │
+     │ spk_embed_affine_layer），是唯一新增可训练参数。                        │
+     │ - 注入位置：序列前缀，[sos][noise_emb][instruct][text][task_id][speech] │
+     │ ，noise 位置 target 填 IGNORE_ID。                                      │
+     │ - LLM 主干：先冻结 Qwen2 主干，只训                                     │
+     │ adapter（最安全，先验证环境条件是否生效），不够再放开。                 │
+     │                                                                         │
+     │ 关键代码事实（已核对）：                                                │
+     │ - CosyVoice3 用 CosyVoice3LM（cosyvoice/llm/llm.py:664），当前 LLM      │
+     │ 路径完全没用到任何 embedding（speaker emb 只喂                          │
+     │ flow），所以这是一条全新的条件通路。                                    │
+     │ - 训练序列拼接在 prepare_lm_input_target（llm.py:302-349）。unistream（ │
+     │ llm.py:342-343）：                                                      │
+     │ target = [IGNORE_ID]*(1+instruct_len+text_len) + speech_token + [eos]； │
+     │ input = concat([sos, instruct_emb, text_emb, task_id, speech_emb])。    │
+     │ - train.py:137-138 用 load_state_dict(strict=False) 加载 checkpoint →   │
+     │ 新增 adapter 随机初始化、不报错。                                       │
+     │ - 离线 embedding 流程：utt2embedding.pt（{utt: vec}）→                  │
+     │ make_parquet_list.py 写成 parquet 列 →                                  │
+     │ parse_embedding（processor.py:225）读出 →                               │
+     │ padding（processor.py:380-431）stack 成 batch[...]。                    │
+     │ - 音频在 pipeline 里以 24kHz 存在 sample['speech']；parse_embedding     │
+     │ 已有 16kHz 重采样范式（processor.py:236）。BEATs 需要 16kHz 单声道。    │
+     │                                                                         │
+     │ ---                                                                     │
+     │ 实施步骤                                                                │
+     │                                                                         │
+     │ A. Vendor BEATs 源码 + 包装器（新增文件，不改动已有逻辑）               │
+     │                                                                         │
+     │ 1. 新建 cosyvoice/beats/，从 microsoft/unilm beats/ 拷入                │
+     │ BEATs.py、backbone.py、modules.py、Tokenizers.py（quantizer.py          │
+     │ 若被引用一并拷）。加 __init__.py。                                      │
+     │ 2. 新建 cosyvoice/beats/noise_encoder.py：包装类 BeatsNoiseEncoder      │
+     │   - __init__(ckpt_path)：torch.load → 用 ckpt 内 cfg 构                 │
+     │ BEATsConfig+BEATs，load_state_dict(ckpt['model'])，.eval()，所有参数    │
+     │ requires_grad=False。                                                   │
+     │   - @torch.no_grad() extract(wav_16k)：BEATs.extract_features(wav,      │
+     │ padding_mask) → (T', 768) → mean-pool over T' →                         │
+     │ (768,)（单向量；如需"几个向量"后续可换 attention pool，先用 mean）。    │
+     │                                                                         │
+     │ B. 离线预计算噪音向量（新增脚本）                                       │
+     │                                                                         │
+     │ 3. 新建 tools/extract_noise_embedding.py（仿现有                        │
+     │ local/extract_embedding.py 风格）：                                     │
+     │   - 读 --dir 下的 noise.scp（utt /path/to/noise.wav），用               │
+     │ BeatsNoiseEncoder 对每个噪音 wav（load→16k mono）提 768 向量。          │
+     │   - 输出 utt2noise_embedding.pt（{utt: list/tensor(768)}）到该目录。    │
+     │   - 用 cosyvoice conda env 跑。                                         │
+     │ 4. 改 tools/make_parquet_list.py：                                      │
+     │   - __main__ 里加载 utt2noise_embedding =                               │
+     │ torch.load('{src}/utt2noise_embedding.pt') if exists（仿 :99）。        │
+     │   - job() 里加 df['noise_embedding'] = [utt2noise_embedding[utt] for    │
+     │ utt in utt_list]（仿 :40-41，对缺失 utt 用零向量兜底）。                │
+     │                                                                         │
+     │ C. 数据管道：把 noise_embedding 读进 batch                              │
+     │                                                                         │
+     │ 5. cosyvoice/dataset/processor.py：                                     │
+     │   - parse_embedding（:225）末尾加：若 'noise_embedding' in sample 则转  │
+     │ float32 并按需 F.normalize；否则 sample['noise_embedding'] =            │
+     │ torch.zeros(768)（无噪音=静默条件，可作 dropout 正则）。                │
+     │   - padding（:380-431，紧跟 :402 speaker emb stack）加：                │
+     │ batch['noise_embedding'] = torch.stack([sample[i]['noise_embedding']    │
+     │ for i in order], dim=0)（(B,768)）。                                    │
+     │   - （无需改 YAML pipeline 列表——复用 parse_embedding 节点。）          │
+     │                                                                         │
+     │ D. 模型：adapter + 前缀注入 + 冻结（cosyvoice/llm/llm.py）              │
+     │                                                                         │
+     │ 6. CosyVoice3LM.__init__（:665）新增参数 noise_embed_dim: int =         │
+     │ 768、freeze_llm: bool = True：                                          │
+     │   - self.noise_embed_affine_layer = nn.Linear(noise_embed_dim,          │
+     │ llm_input_size)（768→896）。                                            │
+     │   - 若 freeze_llm：对 self.llm / self.speech_embedding /                │
+     │ self.llm_decoder 全部 requires_grad_(False)，仅                         │
+     │ noise_embed_affine_layer 可训。                                         │
+     │ 7. prepare_lm_input_target（:302）加形参                                │
+     │ noise_emb（(B,1,896)），两条路径都在 sos 之后 插入 noise，并多补 1 个   │
+     │ IGNORE_ID：                                                             │
+     │   - unistream（:342-343）→ target = [IGNORE_ID]*(1 + 1 + instruct_len + │
+     │ text_len) + speech + [eos]；input = concat([sos, noise_emb[i],          │
+     │ instruct_emb, text_emb, task_id, speech_emb])。                         │
+     │   - bistream（:319-321）→ 初始 this_lm_input=[sos,                      │
+     │ noise_emb[i]]、this_lm_target=[IGNORE_ID, IGNORE_ID]，其余不变。        │
+     │ 8. forward（:351）在调用 prepare_lm_input_target 前算：                 │
+     │ noise_emb = self.noise_embed_affine_layer(F.normalize(batch['noise_embe │
+     │ dding'].to(device), dim=1)).unsqueeze(1)，传入。                        │
+     │                                                                         │
+     │ E. 推理通路（llm.py + frontend + cli）                                  │
+     │                                                                         │
+     │ 9. CosyVoice3LM 的 inference 与 inference_bistream（:458 / :551）：加   │
+     │ noise_embedding 形参，算 noise_emb 后在 lm_input = concat([sos_emb,     │
+     │ ...]) 里把它接在 sos_emb 之后。                                         │
+     │ 10. cosyvoice/cli/frontend.py：加                                       │
+     │ _extract_noise_embedding(noise_wav)（用 BeatsNoiseEncoder，16k          │
+     │ mono），在相关 frontend_* 方法的 model_input 里加                       │
+     │ 'noise_embedding'（无噪音传零向量）。                                   │
+     │ 11. cosyvoice/cli/model.py：把 noise_embedding 透传给                   │
+     │ llm.inference(...)。                                                    │
+     │                                                                         │
+     │ F. 配置                                                                 │
+     │                                                                         │
+     │ 12. examples/libritts/cosyvoice3/conf/cosyvoice3.yaml（及               │
+     │ pretrained_models/.../cosyvoice3.yaml 推理用）：CosyVoice3LM 下加       │
+     │ noise_embed_dim: 768、freeze_llm: True。                                │
+     │ 13. （可选）train_utils.py 优化器改成只收 filter(lambda p:              │
+     │ p.requires_grad, model.parameters())，避免冻结参数进 optimizer。        │
+     │                                                                         │
+     │ ---                                                                     │
+     │ 注意点 / 风险                                                           │
+     │                                                                         │
+     │ - checkpoint 兼容：训练用 strict=False（已是）→ adapter 随机初始化      │
+     │ OK。推理 cli/model.py 是 strict=True，但加载的是训练后含 adapter 的     │
+     │ ckpt，所以没问题；不要用原始预训练 ckpt 配新结构做 strict=True 推理。   │
+     │ - 噪音=静默 dropout：训练时随机把 noise_embedding 置零（如              │
+     │ 10%），让模型学会"无条件"也能跑，推理更鲁棒。                           │
+     │ - BEATs 内部自带 16k fbank：喂原始 16k 波形即可，不要自己再算 fbank。   │
+     │ - bistream 改动务必和 unistream 保持"sos 后插 noise + 多 1 个           │
+     │ IGNORE_ID"一致，否则 target 错位。                                      │
+     │                                                                         │
+     │ ---                                                                     │
+     │ 验证（用 /data2/niushihao/miniconda3/envs/cosyvoice/bin/python）        │
+     │                                                                         │
+     │ 1. BEATs 包装器：脚本对一个 wav 跑 BeatsNoiseEncoder.extract → 确认输出 │
+     │ (768,)、requires_grad=False、不同噪音向量有区分度。                     │
+     │ 2. 离线缓存：在一个小 demo 目录跑 extract_noise_embedding.py +          │
+     │ make_parquet_list.py → 读回 parquet 确认有 noise_embedding 列、shape    │
+     │ 768。                                                                   │
+     │ 3. 数据管道：构 1 个 batch，打印 batch['noise_embedding'].shape ==      │
+     │ (B,768)。                                                               │
+     │ 4. forward 形状/可训参数：构造一个 mini batch 跑 CosyVoice3LM.forward： │
+     │   - 确认 loss 能反传；                                                  │
+     │   - sum(p.requires_grad for p in model.parameters()) 只数到 adapter 的  │
+     │ 2 个参数（weight+bias）；                                               │
+     │   - 对照插入前后 lm_input 长度 +1、lm_target 对应位置是 IGNORE_ID。     │
+     │ 5. 过拟合 smoke test：拿极小数据集（几十条，含噪音配对）跑几百步，loss  │
+     │ 应明显下降；换不同 noise_embedding 输入，生成的 speech token            │
+     │ 分布应有可观察差异（验证条件确实生效）。                                │
+     │ 6. 端到端推理：训练后用 cli                                             │
+     │ 跑一句，分别给"安静"和"嘈杂"噪音条件，听/看输出是否呈现 Lombard 倾向。  │
+     ╰─────────────────────────────────────────────────────────────────────────╯
+
+● 直接装。用 cosyvoice 环境的 pip 安装 requirements.txt(里面已固定 torch==2.3.1
+  等,和现有一致)。这步耗时较长(含 deepspeed/tensorrt 等),我放后台跑并监控。
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Installation is running in the background. Let me check interim progress
+  shortly.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● 安装进行中 — 大部分依赖在 cosyvoice
+  环境里已满足(conformer/deepspeed/diffusers/gradio/transformers 等都是 already
+  satisfied),目前在装 numpy 等少数包。torch 系列保持 2.3.1+cu121 不变。
+
+  后台任务在跑,完成后会自动通知我,我再验证导入是否正常。等它跑完。
+
+✻ Baked for 1m 25s
+
+● Background command "Install CosyVoice requirements into cosyvoice env"
+completed (exit code 0)
+
+● Install finished (exit 0). Let me verify the tail of the log and sanity-check
+  the key imports in the cosyvoice env.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● 环境装好了 ✅ —— cosyvoice 环境(Python 3.10.20)依赖按 requirements.txt
+  安装完成,所有关键库导入正常,CUDA 可用。
+
+  验证结果:
+  - torch=2.3.1+cu121 / torchaudio=2.3.1+cu121,torch.cuda.is_available() = True
+  - numpy=1.26.4、onnxruntime=1.18.0、transformers=4.51.3、deepspeed=0.15.1、dif
+  fusers=0.29.0、librosa、soundfile=0.12.1、pyworld、hyperpyyaml、whisper、model
+  scope、lightning、x_transformers、wetext —— 全部 import 成功,无失败项。
+  - 本次实际变更:安装/降级了 numpy 1.26.4、pyarrow 18.1.0、pydantic 
+  2.7.0、soundfile 0.12.1,其余早已满足。
+
+  一个无害的小提示(不影响训练):
+  - pip check 报 wetextprocessing 1.0.4.1 requires pynini==2.1.6, but you have 
+  pynini 2.1.7。只是补丁版差一位,wetext 本身已正常导入。若后续文本正则化报错再
+  pip install pynini==2.1.6 即可,现在不用动。
+
+  环境就绪。BEATs 源码我之前已 vendored 到 cosyvoice/beats/(还没写
+  wrapper,按你"先别管代码"的意思停着)。
+
+  下一步可选:等你把 OneDrive 数据放到服务器后告诉我路径,我来做解压 +
+  数据准备(wav.scp/text/utt2spk + 噪音段提取脚本对齐)。或者你想先让我把 BEATs
+  加载在这个环境里跑通验证一下也行。你说。
+
+✻ Crunched for 1m 6s
+
+❯ 那我现在如果就用这15种场景的训练，需要先准备好哪些代码和组件？（不要写的太死  
+  ，之后可能还要微调LM/扩充数据/微调Beats                                       
+● 下面是用这 15 种场景先跑起来所需的组件清单。我按"模块 +
+  留给未来的扩展口"来组织 —— 你点名的三个未来动作(微调 LM / 扩充数据 / 微调 
+  BEATs)我都留了开关,不写死。
+
+  A. 要准备的代码组件
+
+  1. BEATs 噪音编码器模块 cosyvoice/beats/
+
+  - ✅ 源码已 vendored(BEATs.py/backbone.py/...,已改成相对 import)。
+  - noise_encoder.py 包装类 BeatsNoiseEncoder,设计成:
+    - trainable: bool = False 开关 —— 现在冻结,未来微调 BEATs 只需置 
+  True(参数自动进优化器)。
+    - pool: 'mean' | 'attention' | 'multi' —— 现在 mean→1
+  个向量,未来要"几个向量"换成 attention/multi 即可,下游序列拼接已按"k 个 prefix
+  token"参数化。
+    - extract(wav, sr) 同一份逻辑既供离线预计算、也供未来在线 in-loop 复用。
+
+  2. 离线特征提取(当前主路径)
+
+  - tools/extract_noise_embedding.py:读 noise.scp → 输出
+  utt2noise_embedding.pt(768-d 缓存,仿 extract_embedding.py)。
+  - 扩展口:manifest 里同时保留噪音 wav 路径(不只存向量)。这样未来要"微调 BEATs /
+  在线噪音增广 / 条件内随机裁不同噪音段"时,可切到 in-loop 重提,不用重做数据。
+
+  3. 数据管道接入 cosyvoice/dataset/
+
+  - make_parquet_list.py:加 noise_embedding 列(+ 可选 noise_wav 路径列)。
+  - processor.py:parse_embedding 里解析噪音向量(缺失→零向量);padding 里 stack 成
+  batch['noise_embedding']。
+  - 扩展口:加一个 noise_cond: on/off 配置项,让同一管道能带/不带噪音条件跑(方便
+  A/B 和对照)。
+
+  4. 模型条件注入(核心)cosyvoice/llm/llm.py
+
+  - CosyVoice3LM 加:
+    - noise_adapter(做成 config 实例化的子模块,现在是 Linear(768→896),未来换 MLP
+  不动主代码)。
+    - prepare_lm_input_target / forward:在 sos 后插入 noise prefix(unistream +
+  bistream 都改,target 补 IGNORE_ID),prefix 个数参数化(现在 1)。
+    - freeze_llm: bool、noise_dropout: float(训练随机置零噪音条件)。
+  - 扩展口:
+    - freeze_llm=True 现在只训 adapter;未来微调 LM → 置 False(低 LR)或挂
+  LoRA(预留 hook)。
+    - 优化器用 param-group:adapter 高 LR、LLM 低 LR —— 未来放开 LM 只改配置。
+
+  5. 推理通路
+
+  - llm.py 的 inference / inference_bistream 加 noise_embedding
+  形参;cli/frontend.py 加 _extract_noise_embedding;cli/model.py 透传。
+
+  6. 配置 & 训练脚本
+
+  - 新建独立实验 config(如 conf/cosyvoice3_noise.yaml),不动原 config —— 加
+  noise_embed_dim / noise_adapter / freeze_llm / noise_dropout / noise_cond。
+  - run.sh 加一个噪音提取 stage;优化器过滤 requires_grad。
+  - adapter 单独存取:支持只保存/加载 adapter(几 MB),换 LM 微调策略时基座 ckpt
+  不动。
+
+  7. 验证/评估(轻量,但建议现在就搭)
+
+  - 划分留出说话人 + 留出 1 个场景或 dB 档两套验证集。
+  - 一个小脚本:固定文本/说话人,切换噪音条件,客观量一下合成语音的 能量 / F0 / 
+  谱倾斜是否随噪音档单调变化(验证条件真生效,而非摆设)。
+  - 统计 说话人×场景×dB 样本矩阵的平衡度。
+
+  ---
+  B. 需要你提供 / 拍板的(数据侧)
+
+  1. 噪音段从哪来(决定 noise.scp):
+    - 每个录音会话有单独的环境底噪录音?还是从该条语音里切一段当噪音?——
+  这直接决定提取脚本怎么写。
+  2. 元数据映射:utt → (说话人, 场景, dB),以及文本是否平行(上一轮问的)。
+  3. 数据是否已是 kaldi 风格(wav.scp/text/utt2spk),还是要我从你的目录结构生成。
+
+  ---
+  建议的落地顺序(都先小步、可回退):
+  BEATs wrapper 跑通 → 噪音提取脚本(小样本) → 模型注入 + freeze + forward smoke 
+  test → mini 过拟合验证 → 全量训练。
+
+  要不要我先把第 1、2 项(BEATs wrapper + 噪音提取脚本)写出来并在 cosyvoice 
+  环境里跑通验证?这两块不碰模型主代码、风险最低,你数据到位前就能先验证 BEATs
+  表征是否对噪音条件有区分度。
+
+✻ Brewed for 1m 10s
+
+※ recap: Goal: add a frozen BEATs noise encoder to CosyVoice3 so it generates Lombard-style TTS conditioned on environment. The cosyvoice env is installed and BEATs source is vendored. Next: write and verify the BEATs wrapper plus the offline noise-embedding extraction script. (disable recaps in /config)

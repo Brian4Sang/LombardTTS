@@ -1,0 +1,140 @@
+# CosyVoice3 + BEATs noise conditioning, with LoRA on FFN ONLY (gate/up/down_proj), lr=1e-5.
+# v2 LoRA variant: LoRA restricted to the FFN projections (no attention q/k/v/o),
+# and a 10x smaller lr (1e-5). Qwen2 base / speech_embedding / llm_decoder stay frozen.
+__set_seed1: !apply:random.seed [1986]
+__set_seed2: !apply:numpy.random.seed [1986]
+__set_seed3: !apply:torch.manual_seed [1986]
+__set_seed4: !apply:torch.cuda.manual_seed_all [1986]
+
+# fixed params
+sample_rate: 24000
+llm_input_size: 896
+llm_output_size: 896
+spk_embed_dim: 192
+qwen_pretrain_path: ''
+token_frame_rate: 25
+token_mel_ratio: 2
+
+# ===== BEATs noise conditioning + LoRA params =====
+noise_embed_dim: 768
+noise_dropout: 0.1
+use_level_embedding: False
+noise_bank_path: '/data2/niushihao/datasets/lombard/noise_bank.pt'
+utt2noise_path: '/data2/niushihao/codes/CosyVoice/examples/libritts/cosyvoice3/data/stage1/utt2noise.json'
+lora_r: 16
+lora_alpha: 16
+lora_dropout: 0.05
+# v2: LoRA on the full FFN (gate/up/down_proj), no attention q/k/v/o; lr 2e-5 (low, to fine-tune on the warm-started adapter), alpha/r=1.
+# into the residual stream, the single most impactful FFN position), low rank.
+lora_target_modules: ['gate_proj', 'up_proj', 'down_proj']
+
+# stream related params
+chunk_size: 25
+num_decoding_left_chunks: -1
+
+# model params
+llm: !new:cosyvoice.llm.llm_noise.CosyVoice3NoiseLM
+    llm_input_size: !ref <llm_input_size>
+    llm_output_size: !ref <llm_output_size>
+    speech_token_size: 6561
+    length_normalized_loss: True
+    lsm_weight: 0
+    mix_ratio: [5, 15]
+    noise_embed_dim: !ref <noise_embed_dim>
+    noise_dropout: !ref <noise_dropout>
+    use_level_embedding: !ref <use_level_embedding>
+    freeze_llm: False
+    lora: True
+    lora_r: !ref <lora_r>
+    lora_alpha: !ref <lora_alpha>
+    lora_dropout: !ref <lora_dropout>
+    lora_target_modules: !ref <lora_target_modules>
+    llm: !new:cosyvoice.llm.llm.Qwen2Encoder
+        pretrain_path: !ref <qwen_pretrain_path>
+    sampling: !name:cosyvoice.utils.common.ras_sampling
+        top_p: 0.8
+        top_k: 25
+        win_size: 10
+        tau_r: 0.1
+
+# flow/hift/hifigan not trained here; train.py nullifies them via must-match overrides
+flow: null
+hift: null
+hifigan: null
+
+# processor functions
+parquet_opener: !name:cosyvoice.dataset.processor.parquet_opener
+get_tokenizer: !name:cosyvoice.tokenizer.tokenizer.get_qwen_tokenizer
+    token_path: !ref <qwen_pretrain_path>
+    skip_special_tokens: True
+    version: cosyvoice3
+allowed_special: 'all'
+tokenize: !name:cosyvoice.dataset.processor.tokenize
+    get_tokenizer: !ref <get_tokenizer>
+    allowed_special: !ref <allowed_special>
+filter: !name:cosyvoice.dataset.processor.filter
+    max_length: 6000
+    min_length: 100
+    token_max_length: 200
+    token_min_length: 1
+resample: !name:cosyvoice.dataset.processor.resample
+    resample_rate: !ref <sample_rate>
+feat_extractor: !name:matcha.utils.audio.mel_spectrogram
+    n_fft: 1920
+    num_mels: 80
+    sampling_rate: !ref <sample_rate>
+    hop_size: 480
+    win_size: 1920
+    fmin: 0
+    fmax: null
+    center: False
+compute_fbank: !name:cosyvoice.dataset.processor.compute_fbank
+    feat_extractor: !ref <feat_extractor>
+    num_frames: 960
+compute_whisper_fbank: !name:cosyvoice.dataset.processor.compute_whisper_fbank
+    num_frames: 960
+parse_embedding: !name:cosyvoice.dataset.processor.parse_embedding
+    normalize: True
+add_noise_to_batch: !name:cosyvoice.dataset.processor_noise.add_noise_to_batch
+    utt2noise: !ref <utt2noise_path>
+    noise_bank: !ref <noise_bank_path>
+shuffle: !name:cosyvoice.dataset.processor.shuffle
+    shuffle_size: 1000
+sort: !name:cosyvoice.dataset.processor.sort
+    sort_size: 500
+batch: !name:cosyvoice.dataset.processor.batch
+    batch_type: 'dynamic'
+    max_frames_in_batch: 6000
+padding: !name:cosyvoice.dataset.processor.padding
+    use_spk_embedding: False
+dummy_speech_feat: !name:cosyvoice.dataset.processor_noise.dummy_speech_feat
+    token_mel_ratio: !ref <token_mel_ratio>
+
+# dataset processor pipeline (lean: no mel STFT; LLM uses speech_token from parquet)
+data_pipeline: [
+    !ref <parquet_opener>,
+    !ref <tokenize>,
+    !ref <filter>,
+    !ref <resample>,
+    !ref <dummy_speech_feat>,
+    !ref <parse_embedding>,
+    !ref <shuffle>,
+    !ref <sort>,
+    !ref <batch>,
+    !ref <padding>,
+    !ref <add_noise_to_batch>,
+]
+
+# llm train conf (FFN-only LoRA + adapter, lower lr)
+train_conf:
+    optim: adam
+    optim_conf:
+        lr: 2e-5
+    scheduler: constantlr
+    scheduler_conf:
+        warmup_steps: 2500
+    max_epoch: 100
+    grad_clip: 5
+    accum_grad: 2
+    log_interval: 100
+    save_per_step: -1
