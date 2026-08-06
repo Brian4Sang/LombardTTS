@@ -1,0 +1,57 @@
+# Qwen3-ASR-0.6B decoder 剪枝 D8 全量数据蒸馏(自 D8@20k 快筛版接续,wenetspeech全量+aishell 14.71M条,1 epoch)蒸馏恢复训练。
+# 设计:codes/Qwen3-ASR-0.6B_Decoder剪枝实验设计说明.md
+# 数据 678h(train_zh_mix),L = CE + 0.5·logitKD(T=2) + 0.1·hiddenKD;
+# 只训 student decoder + final norm;20k 步,LR 1e-5,warmup 400(2%)。
+
+model: Qwen3AsrKD
+model_conf:
+    student_path: /efs/train/brianiu/qwen3gemma/prune/students/D8_kd20k
+    teacher_path: /efs/train/brianiu/qwen3gemma/models/Qwen3-ASR-0.6B
+    dtype: bfloat16
+    attn_implementation: sdpa
+    kd_temperature: 2.0
+    lambda_logit: 0.5
+    lambda_hidden: 0.1
+    unfreeze_projector: false
+    gradient_checkpointing: true
+    length_normalized_loss: false
+
+train_conf:
+    accum_grad: 1
+    grad_clip: 1.0
+    max_epoch: 1
+    max_steps: 0                # 跑满 1 epoch(~115k 步)
+    keep_nbest_models: 8
+    log_interval: 100
+    resume: true
+    validate_interval: 10000
+    save_checkpoint_interval: 10000
+    avg_nbest_model: 3
+    use_bf16: true
+    use_deepspeed: true
+    deepspeed_config: ../../deepspeed_conf/ds_stage1.json
+
+optim: adamw
+optim_conf:
+    lr: 0.00002              # Noam 衰减下全程有效 LR ≈ 设计值 1e-5(第一轮 warmup400 LR 塌陷教训)
+    weight_decay: 0.01
+
+scheduler: warmuplr
+scheduler_conf:
+    warmup_steps: 4000
+
+dataset: Qwen3AsrAudioDataset
+dataset_conf:
+    processor_path: /efs/train/brianiu/qwen3gemma/models/Qwen3-ASR-0.6B
+    sampling_rate: 16000
+    max_audio_seconds: 30.0
+    max_text_length: 256
+    batch_sampler: BatchSampler
+    batch_type: example
+    batch_size: 16               # teacher+student 双前向,72G 卡留足边际
+    num_workers: 4
+
+frontend: null
+tokenizer: null
+enable_tf32: false
+debug: false
